@@ -34,6 +34,7 @@ def fetch_daily_chart():
     # Download the page; raise_for_status() turns any non-200 into an exception (never scrape an error page).
     r = requests.get(URL, headers=HEADERS, timeout=15)
     r.raise_for_status()
+    r.encoding = "utf-8"  # kworb sends no charset; requests would guess ISO-8859-1 and garble "ADÉLA"
     soup = BeautifulSoup(r.text, "html.parser")
 
     # The chart date comes from the page heading ("Daily Chart - Philippines - 2026/12/04").
@@ -159,6 +160,7 @@ def fetch_history(chart_rows, limit=None):
             # Cache miss: one polite request, stop at the first error. Parse before saving so a bad page is never cached.
             resp = requests.get(TRACK_URL.format(sid), headers=HEADERS, timeout=15)
             resp.raise_for_status()
+            resp.encoding = "utf-8"  # kworb sends no charset; requests would guess ISO-8859-1
             parsed = _parse_daily_ph(resp.text)
             f.write_text(resp.text, encoding="utf-8")
             time.sleep(3)
