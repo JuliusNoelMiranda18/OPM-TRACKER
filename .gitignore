@@ -1,0 +1,25 @@
+# Obsidian vault: plan, code map, test and fix logs (local only)
+OPM/
+.DS_Store
+.obsidian/
+
+# AI agent setup (local only)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Secrets (.env.example stays public)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Collected data and caches (artist_overrides.csv stays tracked)
+data/raw/
+data/cache/
+data/staging/
