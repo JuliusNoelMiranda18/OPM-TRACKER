@@ -37,7 +37,7 @@ def video_ids_within_budget(chart):
     The 90 is per YouTube quota day (resets at midnight Pacific), not per run, so
     reruns cannot add up past it. Searches are counted BEFORE they are made, so a
     crash or quota stop over-counts rather than under-counts. Searches made outside
-    this function (other scripts) are not counted; get_video_ids stops on quotaExceeded.
+    this function (other scripts) are not counted; get_video_ids stops on 429 or quotaExceeded.
     Raises requests.HTTPError on any other YouTube error.
     """
     cache = (json.loads(youtube.CACHE_FILE.read_text(encoding="utf-8"))

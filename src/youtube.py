@@ -66,7 +66,7 @@ def get_video_ids(songs):
     Args: songs, list of dicts with spotify_id, track, artist.
     Returns {spotify_id: video_id} for every song that has an id (cached or newly found).
     The cache data/cache/video_ids.json is written after EACH successful search, so a
-    crash or quota stop loses nothing. On HTTP 403 quotaExceeded it stops cleanly,
+    crash or quota stop loses nothing. On HTTP 429, or 403 quotaExceeded, it stops cleanly,
     prints how many songs still lack an id (they resume next run) and returns the
     partial mapping. A search with no results caches nothing (retried next run).
     Raises requests.HTTPError on any other non-200 response.
@@ -80,11 +80,11 @@ def get_video_ids(songs):
         try:
             vid = find_video_id(s["track"], s["artist"])
         except requests.HTTPError as e:
-            # Quota exhausted is expected: stop quietly and keep what we have. Anything else is a real error.
+            # Out of searches is expected (429 seen on a GitHub run; 403 quotaExceeded kept): keep what we have.
             resp = e.response
-            if resp is not None and resp.status_code == 403 and "quotaExceeded" in resp.text:
+            if resp is not None and (resp.status_code == 429 or resp.status_code == 403 and "quotaExceeded" in resp.text):
                 left = sum(1 for x in songs[n:] if x["spotify_id"] not in cache)
-                print(f"YouTube quota exceeded: {left} songs still have no video id (resume next run)")
+                print(f"YouTube search limit reached ({resp.status_code}): {left} songs still have no video id (resume next run)")
                 break
             raise
         if vid is None:
