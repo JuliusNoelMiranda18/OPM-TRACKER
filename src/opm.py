@@ -251,6 +251,26 @@ def _decide(override, mb, artist_ai, song_ai, manual_song=False):
             "flag": f"check ({'; '.join(why)})" if why else "ok"}
 
 
+def artist_evidence(artists):
+    """Artist nationality backed by facts only (never Groq), for dim_artist. No network.
+
+    Args: artists, iterable of names. Returns {name: (is_opm, opm_source, musicbrainz_id)}
+    from the overrides CSV, else cached MusicBrainz evidence (a non-PH hit counts only if it
+    has a country or area), else (None, "unknown", None). Raises json.JSONDecodeError on a corrupt cache.
+    """
+    cache = json.loads(CACHE_FILE.read_text(encoding="utf-8")) if CACHE_FILE.exists() else {}
+    out = {}
+    for a in set(artists):
+        override, mb = _override(a), cache.get(a)
+        if override:
+            out[a] = (override == "opm", "override", None)
+        elif mb and (mb["label"] == "opm" or mb.get("country") or mb.get("area")):
+            out[a] = (mb["label"] == "opm", "musicbrainz", mb.get("mb_id"))
+        else:
+            out[a] = (None, "unknown", None)
+    return out
+
+
 def label_songs(songs):
     """Label songs as OPM.
 
