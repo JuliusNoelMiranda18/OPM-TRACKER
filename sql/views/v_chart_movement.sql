@@ -6,8 +6,9 @@
 --   sides, so the weekly listening cycle cancels out; one value per day, so it can be averaged over 28 days.
 -- Each comparison is NULL when that exact calendar date is not stored for the track (new entry,
 --   dropped off the chart, or a missed run). days_on_chart is as stored: NULL on backfill rows.
--- security_invoker: the caller's RLS applies, so anon sees no rows.
-CREATE OR REPLACE VIEW v_chart_movement WITH (security_invoker = true) AS
+-- Runs with the owner's rights (security_invoker = false): the tables have RLS with no policies.
+-- The REVOKE at the end keeps the Supabase API (anon, authenticated) from reading it.
+CREATE OR REPLACE VIEW v_chart_movement WITH (security_invoker = false) AS
 WITH chart AS (
     SELECT d.date, f.track_key, f.rank, f.streams, f.days_on_chart, f.source
     FROM fact_chart_daily f
@@ -38,3 +39,5 @@ JOIN dim_track t USING (track_key)
 JOIN dim_artist a USING (artist_key)
 -- a join, not LAG(…, 7): LAG counts rows, so any gap would shift it to the wrong date
 LEFT JOIN chart w ON w.track_key = c.track_key AND w.date = c.date - 7;
+
+REVOKE ALL ON v_chart_movement FROM PUBLIC, anon, authenticated;

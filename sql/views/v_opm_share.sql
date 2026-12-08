@@ -5,8 +5,9 @@
 --   songs count in the total but never as OPM.
 -- Backfill rows are excluded: they are not a full market day.
 -- verified_opm_share is 0-1; NULL only if the day has no stream total to divide by.
--- security_invoker: the caller's RLS applies, so anon sees no rows.
-CREATE OR REPLACE VIEW v_opm_share WITH (security_invoker = true) AS
+-- Runs with the owner's rights (security_invoker = false): the tables have RLS with no policies.
+-- The REVOKE at the end keeps the Supabase API (anon, authenticated) from reading it.
+CREATE OR REPLACE VIEW v_opm_share WITH (security_invoker = false) AS
 WITH daily AS (
     SELECT d.date,
            COUNT(*) AS songs,
@@ -23,3 +24,5 @@ WITH daily AS (
 SELECT *,
        verified_opm_streams::double precision / NULLIF(total_streams, 0) AS verified_opm_share
 FROM daily;
+
+REVOKE ALL ON v_opm_share FROM PUBLIC, anon, authenticated;
