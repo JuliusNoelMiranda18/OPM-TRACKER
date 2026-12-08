@@ -30,6 +30,11 @@ CREATE TABLE IF NOT EXISTS dim_track (
     first_seen       date
 );
 
+-- OPM is decided per song (Filipino artist OR Tagalog lyrics). ALTER so existing tables get the columns.
+ALTER TABLE dim_track ADD COLUMN IF NOT EXISTS language   text CHECK (language IN ('tagalog','other','unsure'));
+ALTER TABLE dim_track ADD COLUMN IF NOT EXISTS opm_label  text NOT NULL DEFAULT 'unknown' CHECK (opm_label IN ('opm','not_opm','unknown'));
+ALTER TABLE dim_track ADD COLUMN IF NOT EXISTS opm_reason text CHECK (opm_reason IN ('artist','language','both','override'));
+
 -- One track on one day's PH Spotify chart.
 CREATE TABLE IF NOT EXISTS fact_chart_daily (
     date_key      int    NOT NULL REFERENCES dim_date (date_key),

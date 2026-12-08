@@ -22,7 +22,7 @@ BUDGET_FILE = DATA / "cache" / "search_budget.json"  # {"day": quota day, "searc
 MAX_SEARCHES = 90  # margin under the search.list limit of 100 calls/day
 YT_COLS = ("video_id", "views", "likes", "comments", "collected_at")
 COLS = ("date", "rank", "track", "artist", "spotify_id", "streams", "days_on_chart",
-        "video_id", "views", "likes", "comments", "is_opm", "collected_at")
+        "video_id", "views", "likes", "comments", "is_opm", "opm_reason", "language", "collected_at")
 
 
 def video_ids_within_budget(chart):
@@ -57,8 +57,9 @@ def save_csv(rows, path):
 
     Args: rows, dicts with COLS keys; path, the CSV file. Returns nothing; updates rows in place.
     If a row has no views now but the existing file does, the old YouTube columns
-    (including collected_at, so it stays truthful) are kept. An "unknown" OPM label
-    never replaces a known one. Songs are matched by (artist, track).
+    (including collected_at, so it stays truthful) are kept. OPM columns are never
+    carried over: they are recomputed from cached answers, so an old label cannot
+    outlive a rule or override change. Songs are matched by (artist, track).
     Written to a temp file first, so a crash cannot truncate the old CSV.
     """
     old = {}
@@ -71,8 +72,6 @@ def save_csv(rows, path):
             continue
         if row["views"] is None and (prev["views"] or not row["video_id"]):
             row.update({k: prev[k] for k in YT_COLS})
-        if row["is_opm"] == "unknown":
-            row["is_opm"] = prev["is_opm"]
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     with tmp.open("w", encoding="utf-8", newline="") as f:
@@ -87,7 +86,7 @@ def main():
 
     Reads --dry-run from the command line; without it, exits with a message (no DB yet).
     Returns nothing. Source errors (kworb, YouTube) propagate and nothing is saved;
-    a failed OPM lookup just labels the artist "unknown". collected_at is the UTC time
+    a failed MusicBrainz or Groq call just leaves songs "unknown". collected_at is the UTC time
     of the stats fetch (YouTube totals are as of then, not the chart date).
     """
     parser = argparse.ArgumentParser()
@@ -99,14 +98,15 @@ def main():
     ids = video_ids_within_budget(chart)
     stats = youtube.fetch_stats(list(ids.values()))
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    # Once per distinct artist: "unknown" is not cached, so per-row calls would repeat requests.
-    labels = {a: opm.is_opm(a) for a in dict.fromkeys(r["artist"] for r in chart)}
+    labels = opm.label_songs((r["artist"], r["track"]) for r in chart)
 
     rows = []
     for r in chart:
         vid = ids.get(r["spotify_id"])
+        song = labels[r["artist"], r["track"]]
         rows.append({**r, "video_id": vid, **stats.get(vid, dict.fromkeys(("views", "likes", "comments"))),
-                     "is_opm": labels[r["artist"]], "collected_at": now})
+                     "is_opm": song["label"], "opm_reason": song["reason"], "language": song["language"],
+                     "collected_at": now})
     path = STAGING_DIR / f"{chart[0]['date']}.csv"
     save_csv(rows, path)
 
