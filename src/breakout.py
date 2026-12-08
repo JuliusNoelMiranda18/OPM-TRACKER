@@ -24,12 +24,13 @@ YT_MIN_DATES = 8        # distinct video dates before the YouTube condition appl
 
 INSERT_SQL = """
 INSERT INTO breakouts (week_start, track_key, reason, growth_z, rank_change_7d,
-                       yt_views_change_7d, yt_check_applied, baseline_days)
+                       yt_views_change_7d, yt_check_applied, baseline_days, judged_date)
 VALUES (%(week_start)s, %(track_key)s, %(reason)s, %(growth_z)s, %(rank_change_7d)s,
-        %(yt_views_change_7d)s, %(yt_check_applied)s, %(baseline_days)s)
+        %(yt_views_change_7d)s, %(yt_check_applied)s, %(baseline_days)s, %(judged_date)s)
 ON CONFLICT (week_start, track_key) DO UPDATE SET reason = excluded.reason, growth_z = excluded.growth_z,
     rank_change_7d = excluded.rank_change_7d, yt_views_change_7d = excluded.yt_views_change_7d,
-    yt_check_applied = excluded.yt_check_applied, baseline_days = excluded.baseline_days
+    yt_check_applied = excluded.yt_check_applied, baseline_days = excluded.baseline_days,
+    judged_date = excluded.judged_date
 """
 
 
@@ -94,7 +95,7 @@ def flag_breakouts(chart, videos, z=Z, climb=CLIMB):
                 continue
             yt_change = int(change)
         flags.append({
-            "week_start": info["week_start"], "track_key": int(r.track_key),
+            "week_start": info["week_start"], "judged_date": judged, "track_key": int(r.track_key),
             "reason": "growth_z" if by_growth else "rank_climb", "growth_z": growth_z,
             "rank_change_7d": rank_change, "yt_views_change_7d": yt_change,
             "yt_check_applied": apply_yt, "baseline_days": days,

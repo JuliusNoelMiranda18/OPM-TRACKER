@@ -90,8 +90,10 @@ CREATE TABLE IF NOT EXISTS breakouts (
     yt_views_change_7d bigint,
     yt_check_applied  boolean NOT NULL DEFAULT false,
     baseline_days     smallint CHECK (baseline_days IN (21,28)),
+    judged_date       date,  -- chart date the flag was judged on
     PRIMARY KEY (week_start, track_key)
 );
+ALTER TABLE breakouts ADD COLUMN IF NOT EXISTS judged_date date;
 
 -- One stored LLM recap per generation.
 CREATE TABLE IF NOT EXISTS ai_recaps (
