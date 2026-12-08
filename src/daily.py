@@ -112,7 +112,7 @@ def main():
 
     for r in rows[:5]:
         print(f"{r['rank']}. {r['track']} - {r['artist']} | streams {r['streams']} | "
-              f"views {r['views'] or '-'} | {r['is_opm']}")
+              f"views {r['views'] or '-'} | {r['is_opm']} ({'verified' if r['opm_verified'] else 'unverified'})")
     print(f"saved {len(rows)} rows to {path}")
 
 
