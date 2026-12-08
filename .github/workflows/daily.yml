@@ -1,0 +1,33 @@
+# Daily pipeline run: collect, validate, load into Supabase (src/daily.py).
+# data/*_overrides.csv are tracked in git, so checkout provides them; data/cache/ starts empty
+# and daily seeds video ids and OPM labels from the database.
+name: daily
+
+on:
+  schedule:
+    - cron: "0 13 * * *"  # 13:00 UTC = 9 PM Manila; GitHub may start it late
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a second run waits for the first instead of overlapping or cancelling it
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45  # slack for rate-limited MusicBrainz/Groq lookups on a blank cache
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+      - run: pip install -r requirements.txt
+      - run: python -m src.daily
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
