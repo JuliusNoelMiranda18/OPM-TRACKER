@@ -23,7 +23,8 @@ from groq import Groq
 from src import config
 
 URL = "https://musicbrainz.org/ws/2/artist/"
-HEADERS = {"User-Agent": "opm-breakout-tracker/0.1"}  # generic UA, no personal info
+# MusicBrainz asks clients for a contact; the repo URL only (owner-approved), never an email.
+HEADERS = {"User-Agent": "opm-breakout-tracker/0.1 (+https://github.com/JuliusNoelMiranda18/OPM-TRACKER)"}
 DATA = Path(__file__).resolve().parent.parent / "data"
 OVERRIDES_FILE = DATA / "artist_overrides.csv"  # columns: artist,is_opm (true/false),source
 SONG_OVERRIDES_FILE = DATA / "song_overrides.csv"  # columns: artist,track,language (tagalog/other),source
