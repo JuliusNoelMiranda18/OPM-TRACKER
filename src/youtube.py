@@ -28,10 +28,10 @@ def find_video_id(track, artist):
     Returns the videoId string, or None if the search has no results.
     Raises requests.HTTPError on any non-200 response (including quotaExceeded).
     """
-    # One search, top result only (maxResults=1) to keep it simple; key comes from config, never printed.
-    r = requests.get(SEARCH_URL, headers=HEADERS, timeout=15, params={
+    # One search, top result only. Key goes in a header, not the URL, so requests errors cannot print it.
+    r = requests.get(SEARCH_URL, headers={**HEADERS, "X-goog-api-key": YOUTUBE_API_KEY}, timeout=15, params={
         "part": "snippet", "type": "video", "maxResults": 1,
-        "q": f"{artist} {track}", "key": YOUTUBE_API_KEY})
+        "q": f"{artist} {track}"})
     r.raise_for_status()
     items = r.json().get("items", [])
     return items[0]["id"]["videoId"] if items else None
@@ -49,8 +49,8 @@ def fetch_stats(video_ids):
     out = {v: {"views": None, "likes": None, "comments": None} for v in video_ids}
     ids = list(out)  # de-duplicated, order kept
     for i in range(0, len(ids), 50):  # API limit: 50 ids per videos.list call
-        r = requests.get(VIDEOS_URL, headers=HEADERS, timeout=15, params={
-            "part": "statistics", "id": ",".join(ids[i:i + 50]), "key": YOUTUBE_API_KEY})
+        r = requests.get(VIDEOS_URL, headers={**HEADERS, "X-goog-api-key": YOUTUBE_API_KEY}, timeout=15, params={
+            "part": "statistics", "id": ",".join(ids[i:i + 50])})
         r.raise_for_status()
         for item in r.json().get("items", []):
             s = item.get("statistics", {})
