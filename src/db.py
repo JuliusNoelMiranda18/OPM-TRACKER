@@ -3,7 +3,8 @@
 Depends on: psycopg, src.config (SUPABASE_DB_URL, never printed), src.checks; tables in sql/schema.sql.
 Used by: scripts/load_history; daily.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import psycopg
 
@@ -105,15 +106,32 @@ def _key(d):
     return d.year * 10000 + d.month * 100 + d.day
 
 
+def _collected_date(r):
+    """Return the Asia/Manila date a row's YouTube totals were collected.
+
+    Args: r, a row whose collected_at is an ISO string with a UTC offset. Returns a date.
+    Raises ValueError if collected_at is missing or unparsable: falling back to the chart
+    date would file the totals under the wrong day.
+    """
+    if not r.get("collected_at"):
+        raise ValueError(f"YouTube stats without collected_at: {r['date']} {r['artist']} - {r['track']}")
+    return datetime.fromisoformat(r["collected_at"]).astimezone(ZoneInfo("Asia/Manila")).date()
+
+
 def _write(conn, rows, artists):
     """Upsert checked rows into the dimension and fact tables (caller owns the transaction).
 
     Args: conn; rows, clean dicts that all have a spotify_id; artists, {name: (is_opm,
     opm_source, musicbrainz_id)}, missing names count as unknown. Returns nothing.
     Accepts opm_verified as a bool or the CSV text 'True'/'False'. Blank label means 'unknown'.
+    Chart rows are filed under the chart date, YouTube stats under the Manila date of
+    collected_at, so a rerun that day updates them. Stats carried over by daily.save_csv keep
+    their older collected_at and so update that older day. Raises ValueError, see _collected_date.
     """
     cur = conn.cursor()
-    cur.executemany(DATE_SQL, [_date_row(d) for d in sorted({r["date"] for r in rows})])
+    stats = [(_collected_date(r), r) for r in rows
+             if any(r.get(c) is not None for c in ("views", "likes", "comments"))]
+    cur.executemany(DATE_SQL, [_date_row(d) for d in sorted({r["date"] for r in rows} | {d for d, _ in stats})])
     names = sorted({r["artist"] for r in rows})
     cur.executemany(ARTIST_SQL, [(n, *artists.get(n, (None, "unknown", None))) for n in names])
     akeys = dict(cur.execute("SELECT artist_name, artist_key FROM dim_artist").fetchall())
@@ -128,8 +146,8 @@ def _write(conn, rows, artists):
     cur.executemany(CHART_SQL, [
         (_key(r["date"]), tkeys[r["spotify_id"]], r["rank"], r["streams"], r.get("days_on_chart"), r["source"])
         for r in rows])
-    videos = [(_key(r["date"]), tkeys[r["spotify_id"]], r.get("views"), r.get("likes"), r.get("comments"))
-              for r in rows if any(r.get(c) is not None for c in ("views", "likes", "comments"))]
+    videos = [(_key(d), tkeys[r["spotify_id"]], r.get("views"), r.get("likes"), r.get("comments"))
+              for d, r in stats]
     if videos:
         cur.executemany(VIDEO_SQL, videos)
 

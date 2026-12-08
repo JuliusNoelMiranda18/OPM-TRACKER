@@ -1,6 +1,6 @@
 -- OPM Breakout Tracker schema (Postgres 17). Safe to re-run.
 
--- One row per calendar day (Manila chart date).
+-- One row per calendar day (Manila): chart dates and YouTube collection dates.
 CREATE TABLE IF NOT EXISTS dim_date (
     date_key    int PRIMARY KEY,  -- YYYYMMDD
     date        date NOT NULL UNIQUE,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS fact_chart_daily (
     PRIMARY KEY (date_key, track_key)
 );
 
--- One track's YouTube video on one day (cumulative totals).
+-- One track's YouTube video on one day (cumulative totals); date_key is the Manila date they were collected.
 CREATE TABLE IF NOT EXISTS fact_video_daily (
     date_key  int    NOT NULL REFERENCES dim_date (date_key),
     track_key bigint NOT NULL REFERENCES dim_track (track_key),
