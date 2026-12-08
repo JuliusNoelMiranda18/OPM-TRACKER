@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS dim_track (
 ALTER TABLE dim_track ADD COLUMN IF NOT EXISTS language   text CHECK (language IN ('tagalog','other','unsure'));
 ALTER TABLE dim_track ADD COLUMN IF NOT EXISTS opm_label  text NOT NULL DEFAULT 'unknown' CHECK (opm_label IN ('opm','not_opm','unknown'));
 ALTER TABLE dim_track ADD COLUMN IF NOT EXISTS opm_reason text CHECK (opm_reason IN ('artist','language','both','override'));
+ALTER TABLE dim_track ADD COLUMN IF NOT EXISTS opm_verified boolean;  -- opm backed by a confirmed fact, not only Groq
 
 -- One track on one day's PH Spotify chart.
 CREATE TABLE IF NOT EXISTS fact_chart_daily (

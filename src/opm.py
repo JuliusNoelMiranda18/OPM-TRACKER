@@ -204,12 +204,16 @@ def _ask_groq(kind, items):
     return known
 
 
-def _decide(override, mb, artist_ai, song_ai):
+def _decide(override, mb, artist_ai, song_ai, manual_song=False):
     """Apply the OPM rule to one song (pure function, no I/O).
 
     Args: override, "opm"/"not_opm"/None; mb, MusicBrainz evidence or None;
-    artist_ai and song_ai, Groq {"verdict", "confidence"} or None.
-    Returns {label, reason, artist_verdict, language, flag}. A low-confidence Groq
+    artist_ai and song_ai, Groq {"verdict", "confidence"} or None; manual_song, True if
+    song_ai came from song_overrides.csv instead of Groq.
+    Returns {label, verified, reason, artist_verdict, language, flag}. verified is True
+    only for an "opm" song backed by a confirmed fact: artist override true, MusicBrainz PH
+    evidence with no override, or a tagalog song override. Groq alone never verifies;
+    MusicBrainz counts even when same-name artists make it ambiguous (see flag). A low-confidence Groq
     answer counts as unsure, so it can neither make a song opm nor not_opm.
     reason is artist/language/both/override, or "" when nothing decided it.
     flag is "ok" or "check (why; why)".
@@ -242,7 +246,8 @@ def _decide(override, mb, artist_ai, song_ai):
     else:
         label, reason = "unknown", ""
         why.append("unknown")
-    return {"label": label, "reason": reason, "artist_verdict": artist, "language": language,
+    fact = override == "opm" or (override is None and mb_ph) or (manual_song and tagalog)
+    return {"label": label, "verified": label == "opm" and fact, "reason": reason, "artist_verdict": artist, "language": language,
             "flag": f"check ({'; '.join(why)})" if why else "ok"}
 
 
@@ -250,7 +255,7 @@ def label_songs(songs):
     """Label songs as OPM.
 
     Args: songs, iterable of (artist, track) pairs.
-    Returns {(artist, track): {label, reason, artist_verdict, language, flag, mb}},
+    Returns {(artist, track): {label, verified, reason, artist_verdict, language, flag, mb}},
     where mb is the MusicBrainz evidence dict or None. Looks up uncached artists on
     MusicBrainz (>= 1 s each) and asks Groq for uncached artists and songs.
     Network and Groq failures give "unknown"; a corrupt cache raises json.JSONDecodeError, a bad song override ValueError.
@@ -265,7 +270,10 @@ def label_songs(songs):
     keys = {(a, t): f"{a}\t{t}" for a, t in songs}
     song_ai = _ask_groq("songs", {keys[a, t]: {"artist": a, "title": t} for a, t in songs})
     manual = _song_overrides()
-    return {(a, t): {**_decide(_override(a), mb[a], artist_ai.get(a),
-                               manual.get((a.strip().lower(), t.strip().lower())) or song_ai.get(keys[a, t])),
+    out = {}
+    for a, t in songs:
+        by_hand = manual.get((a.strip().lower(), t.strip().lower()))
+        out[a, t] = {**_decide(_override(a), mb[a], artist_ai.get(a),
+                               by_hand or song_ai.get(keys[a, t]), bool(by_hand)),
                      "mb": mb[a]}
-            for a, t in songs}
+    return out

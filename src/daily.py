@@ -22,7 +22,7 @@ BUDGET_FILE = DATA / "cache" / "search_budget.json"  # {"day": quota day, "searc
 MAX_SEARCHES = 90  # margin under the search.list limit of 100 calls/day
 YT_COLS = ("video_id", "views", "likes", "comments", "collected_at")
 COLS = ("date", "rank", "track", "artist", "spotify_id", "streams", "days_on_chart",
-        "video_id", "views", "likes", "comments", "is_opm", "opm_reason", "language", "collected_at")
+        "video_id", "views", "likes", "comments", "is_opm", "opm_verified", "opm_reason", "language", "collected_at")
 
 
 def video_ids_within_budget(chart):
@@ -105,7 +105,7 @@ def main():
         vid = ids.get(r["spotify_id"])
         song = labels[r["artist"], r["track"]]
         rows.append({**r, "video_id": vid, **stats.get(vid, dict.fromkeys(("views", "likes", "comments"))),
-                     "is_opm": song["label"], "opm_reason": song["reason"], "language": song["language"],
+                     "is_opm": song["label"], "opm_verified": song["verified"], "opm_reason": song["reason"], "language": song["language"],
                      "collected_at": now})
     path = STAGING_DIR / f"{chart[0]['date']}.csv"
     save_csv(rows, path)

@@ -12,7 +12,7 @@ from pathlib import Path
 from src import daily, opm
 
 OUT = opm.DATA / "opm_review.csv"
-COLS = ["artist", "track", "label", "reason", "artist_verdict", "language_verdict", "mb_evidence", "flag"]
+COLS = ["artist", "track", "label", "opm_verified", "reason", "artist_verdict", "language_verdict", "mb_evidence", "flag"]
 
 
 def mb_text(mb):
@@ -35,8 +35,8 @@ def main():
     review = []
     for r in rows:
         s = labels[r["artist"], r["track"]]
-        r.update(is_opm=s["label"], opm_reason=s["reason"], language=s["language"])
-        review.append({"artist": r["artist"], "track": r["track"], "label": s["label"], "reason": s["reason"],
+        r.update(is_opm=s["label"], opm_verified=s["verified"], opm_reason=s["reason"], language=s["language"])
+        review.append({"artist": r["artist"], "track": r["track"], "label": s["label"], "opm_verified": s["verified"], "reason": s["reason"],
                        "artist_verdict": s["artist_verdict"], "language_verdict": s["language"],
                        "mb_evidence": mb_text(s["mb"]), "flag": s["flag"]})
     daily.save_csv(rows, path)

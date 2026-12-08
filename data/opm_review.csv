@@ -1,201 +1,201 @@
-artist,track,label,reason,artist_verdict,language_verdict,mb_evidence,flag
-SHEAN,ako ang bagyo,opm,both,yes,tagalog,SHEAN; country=-; area=-; matches=1,ok
-GDEE,Alice,opm,artist,yes,unsure,,check (low language confidence)
-Mariah Deborah,Na Para Bang,opm,both,yes,tagalog,Mariah Deborah; country=-; area=Pangasinan; matches=1,check (low artist confidence)
-Jin DC,Totoong tayo,opm,both,yes,tagalog,Jin DC; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Esremborak,Mahal Magmahal,opm,both,yes,tagalog,Esremborak; country=PH; area=Philippines; matches=1,check (low artist confidence)
-HELLMERRY,Summer Crush,opm,artist,yes,other,HELLMERRY; country=PH; area=Philippines; matches=1,ok
-RAPROJECT SIX,Baby 123,opm,artist,yes,unsure,RAPROJECT SIX; country=-; area=-; matches=1,check (low language confidence)
-Uncle Dags,Weng Weng,opm,both,yes,tagalog,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Panty Droppaz League,Yakap 2018,opm,language,unsure,tagalog,,check (low artist confidence)
-nicole,Panaginip,opm,both,yes,tagalog,Nicole; country=DE; area=Germany; matches=1,ok
-RAPROJECT SIX,Alabang,opm,both,yes,tagalog,RAPROJECT SIX; country=-; area=-; matches=1,ok
-fitterkarma,Kalapastangan,opm,both,yes,tagalog,fitterkarma; country=-; area=National Capital Region; matches=1,check (low artist confidence)
-Kyle Raphael,Libu-Libong Buwan (Uuwian),opm,both,yes,tagalog,Kyle Raphael; country=-; area=Davao City; matches=1,check (low artist confidence)
-La Mave,Chinay,opm,both,yes,tagalog,,ok
-Uncle Dags,Buenos Dias,opm,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-groundZERO Records,TMA,opm,artist,yes,unsure,groundZERO Records; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-Ashe,Stop The Wedding!,not_opm,,no,other,Ashe; country=US; area=United States; matches=3,check (same-name artists)
-La Mave,Dominga,opm,both,yes,tagalog,,ok
-Hev Abi,ICED COFFEE O MANGO SHAKE,opm,artist,yes,other,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Olivia Rodrigo,the cure,not_opm,,no,other,Olivia Rodrigo; country=US; area=United States; matches=1,ok
-HELLMERRY,4:AM,opm,artist,yes,other,HELLMERRY; country=PH; area=Philippines; matches=1,ok
-Jamie Miller,Babydoll,not_opm,,no,other,,ok
-Cup of Joe,Multo,opm,both,yes,tagalog,Cup of Joe; country=PH; area=Philippines; matches=1,check (low artist confidence)
-RAPROJECT SIX,Shuloks,opm,artist,yes,unsure,RAPROJECT SIX; country=-; area=-; matches=1,check (low language confidence)
-ADÉLA,Ain't In LA,not_opm,override,no,other,ADÉLA; country=SK; area=Slovakia; matches=2,ok
-fitterkarma,Pag-Ibig ay Kanibalismo II,opm,both,yes,tagalog,fitterkarma; country=-; area=National Capital Region; matches=1,check (low artist confidence)
-GEHLEE,Closer,opm,override,yes,other,,ok
-RAPROJECT SIX,Eyes Can't Lie,opm,artist,yes,unsure,RAPROJECT SIX; country=-; area=-; matches=1,check (low language confidence)
-Adie,Paraluman,opm,both,yes,tagalog,Adie; country=PH; area=Philippines; matches=3,check (same-name artists)
-El Manu,Hindi Ako Mawawala,opm,both,yes,tagalog,,ok
-shirebound,Pahintulot,opm,both,yes,tagalog,,ok
-Esremborak,Tenchu,opm,artist,yes,unsure,Esremborak; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-GHR,Margarita,opm,language,unsure,tagalog,,check (low artist confidence)
-LANY,'Cause You Have To,not_opm,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
-kiddotin,Ayoko Maging Kaibigan,opm,both,yes,tagalog,kiddotin; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Skusta Clee,Since Day One,opm,both,yes,tagalog,Skusta Clee; country=PH; area=Philippines; matches=1,ok
-The 1975,About You,not_opm,,no,other,The 1975; country=GB; area=United Kingdom; matches=1,ok
-Arthur Nery,Isa lang,opm,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
-IV OF SPADES,Kabisado,opm,both,yes,tagalog,IV of Spades; country=PH; area=Philippines; matches=1,ok
-Ben&Ben,Lifetime (Reimagined),opm,artist,yes,other,Ben&Ben; country=-; area=Manila; matches=1,ok
-Uncle Dags,1990,opm,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-DENȲ,Alam Ko Na,opm,both,yes,tagalog,DENȲ; country=PH; area=Philippines; matches=1,check (low artist confidence)
-HELLMERRY,Gangsta Baby,opm,both,yes,tagalog,HELLMERRY; country=PH; area=Philippines; matches=1,ok
-Jolianne,Palayo Sa Mundo,opm,both,yes,tagalog,Jolianne; country=PH; area=Philippines; matches=1,check (low artist confidence)
-December Avenue,Bulong,opm,both,yes,tagalog,December Avenue; country=PH; area=Philippines; matches=1,ok
-The Script,The Man Who Can't Be Moved,not_opm,,no,other,The Script; country=IE; area=Ireland; matches=1,ok
-NIKI,Backburner,not_opm,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
-Cup of Joe,Pahina,opm,both,yes,tagalog,Cup of Joe; country=PH; area=Philippines; matches=1,check (low artist confidence)
-LANY,XXL,not_opm,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
-Gat Putch,MATIKAS,opm,both,yes,tagalog,Gat Putch; country=PH; area=Philippines; matches=1,check (low artist confidence)
-ADÉLA,Nicole Kidman,not_opm,override,no,other,ADÉLA; country=SK; area=Slovakia; matches=2,ok
-La Mave,Vibrate,opm,both,yes,tagalog,,ok
-Alex Crichton,What If I Call,not_opm,,no,other,Alex Crichton; country=-; area=Ottawa; matches=1,ok
-LANY,Stuck,not_opm,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
-Uncle Dags,Bodybag,opm,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-Bleachers,"Merry Christmas, Please Don't Call",not_opm,,no,other,Bleachers; country=US; area=United States; matches=1,ok
-Shanti Dope,City Girl,opm,both,yes,tagalog,Shanti Dope; country=PH; area=Philippines; matches=1,ok
-OLG Zak,Ipagdadamot Kita,opm,both,yes,tagalog,OLG Zak; country=PH; area=Philippines; matches=1,check (low artist confidence)
-HELLMERRY,My Day,opm,artist,yes,unsure,HELLMERRY; country=PH; area=Philippines; matches=1,check (low language confidence)
-HELLMERRY,Anghell,opm,both,yes,tagalog,HELLMERRY; country=PH; area=Philippines; matches=1,ok
-December Avenue,Saksi Ang Langit,opm,both,yes,tagalog,December Avenue; country=PH; area=Philippines; matches=1,ok
-Bruno Mars,Risk It All,not_opm,,no,other,Bruno Mars; country=US; area=United States; matches=1,ok
-IV OF SPADES,Mundo,opm,both,yes,tagalog,IV of Spades; country=PH; area=Philippines; matches=1,ok
-Arthur Nery,TAKE ALL THE LOVE,opm,artist,yes,unsure,Arthur Nery; country=PH; area=Philippines; matches=1,check (low language confidence)
-Calein,Umaasa,opm,both,yes,tagalog,Calein; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Hev Abi,Paano Ka Ba?,opm,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
-shirebound,Waltz of Four Left Feet,opm,both,yes,tagalog,,ok
-Daniel Caesar,Who Knows,not_opm,,no,other,Daniel Caesar; country=CA; area=Canada; matches=1,ok
-The Weeknd,Hong Kong,not_opm,,no,other,The Weeknd; country=CA; area=Canada; matches=1,ok
-Ace Banzuelo,Muli (Secret Verse),opm,both,yes,tagalog,Ace Banzuelo; country=PH; area=Philippines; matches=1,ok
-Gaspari,COUNT 2 10,opm,artist,yes,unsure,Gaspari; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-Shanti Dope,Palagi,opm,both,yes,tagalog,Shanti Dope; country=PH; area=Philippines; matches=1,ok
-Katy Perry,The One That Got Away,not_opm,,no,other,Katy Perry; country=US; area=United States; matches=1,ok
-Dilaw,Janice,opm,artist,yes,unsure,Dilaw; country=-; area=Baguio City; matches=1,check (low language confidence)
-sombr,back to friends,not_opm,override,no,other,sombr; country=US; area=United States; matches=1,ok
-Olivia Rodrigo,stupid song,not_opm,,no,other,Olivia Rodrigo; country=US; area=United States; matches=1,ok
-Uncle Dags,Hasta La Vista,opm,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-Malcolm Todd,Earrings,not_opm,override,no,other,Malcolm Todd; country=US; area=United States; matches=1,ok
-Earl Agustin,Pag-ibig ng Ikaw at Ako,opm,both,yes,tagalog,Earl Agustin; country=PH; area=Philippines; matches=1,ok
-LANY,13,not_opm,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
-El Manu,Tahanan,opm,both,yes,tagalog,,ok
-This Band,Nang Iwan,opm,both,yes,tagalog,,ok
-Just Hush,Co-Pilot,opm,override,yes,other,,ok
-Daniel Caesar,Always,not_opm,,no,other,Daniel Caesar; country=CA; area=Canada; matches=1,ok
-Gat Putch,Halik Sobrang Diin Pt. 2,opm,both,yes,tagalog,Gat Putch; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Hev Abi,Para Sa Streets,opm,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Up Dharma Down,Tadhana,opm,both,yes,tagalog,Up Dharma Down; country=PH; area=Philippines; matches=1,ok
-Arthur Nery,Binhi,opm,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
-Grizzy Bub,ULTI AGAD,opm,language,unsure,tagalog,,check (low artist confidence)
-NIKI,Oceans & Engines,not_opm,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
-NIKI,Take A Chance With Me,not_opm,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
-Olivia Dean,Man I Need,not_opm,,no,other,Olivia Dean; country=GB; area=United Kingdom; matches=1,ok
-BLAZiNBONE,Blow My Mind,unknown,,unsure,other,,check (low artist confidence; unknown)
-Ed Sheeran,Lego House,not_opm,,no,other,Ed Sheeran; country=GB; area=United Kingdom; matches=3,check (same-name artists)
-The Goo Goo Dolls,Iris,not_opm,,no,other,,ok
-Gat Putch,Halik Sobrang Diin,opm,both,yes,tagalog,Gat Putch; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Adie,Mahika,opm,both,yes,tagalog,Adie; country=PH; area=Philippines; matches=3,check (same-name artists)
-Harry Styles,Coming Up Roses,not_opm,,no,other,Harry Styles; country=-; area=England; matches=1,ok
-Unique Salonga,Sino,opm,both,yes,tagalog,Unique Salonga; country=PH; area=Philippines; matches=1,ok
-JAO,TORPE,opm,artist,yes,unsure,JAO; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-John Roa,Larawan,opm,both,yes,tagalog,,ok
-GRA the Great,So Bad,opm,both,yes,tagalog,,ok
-The 1975,All I Need To Hear,not_opm,,no,other,The 1975; country=GB; area=United Kingdom; matches=1,ok
-Katy Perry,Thinking Of You,not_opm,,no,other,Katy Perry; country=US; area=United States; matches=1,ok
-Rico Blanco,Your Universe,opm,artist,yes,other,Rico Blanco; country=PH; area=Philippines; matches=1,ok
-Kira,MYSB (Miss You so Bad),opm,override,yes,other,KIRA; country=DE; area=Germany; matches=2,ok
-Yuridope,Rosas,opm,both,yes,tagalog,Yuridope; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Alex Crichton,"Merry Christmas, i miss you",not_opm,,no,other,Alex Crichton; country=-; area=Ottawa; matches=1,ok
-Miguel,Sure Thing,not_opm,,no,other,Miguel; country=US; area=United States; matches=1,ok
-Silent Sanctuary,14,opm,artist,yes,other,Silent Sanctuary; country=PH; area=Philippines; matches=1,ok
-Skusta Clee,Nasan' ka Na Ba,opm,both,yes,tagalog,Skusta Clee; country=PH; area=Philippines; matches=1,ok
-Mac Miller,Cinderella,not_opm,,no,other,Mac Miller; country=US; area=United States; matches=1,ok
-Bruno Mars,Just the Way You Are,not_opm,,no,other,Bruno Mars; country=US; area=United States; matches=1,ok
-Lauv,I Like Me Better,not_opm,,no,other,Lauv; country=US; area=United States; matches=1,ok
-Lauv,Mean It,not_opm,,no,other,Lauv; country=US; area=United States; matches=1,ok
-Earl Agustin,Tibok,opm,both,yes,tagalog,Earl Agustin; country=PH; area=Philippines; matches=1,ok
-Hev Abi,PWEDE BANG?,opm,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Uncle Dags,Origimal,opm,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
-Shawn Mendes,Treat You Better,not_opm,,no,other,Shawn Mendes; country=CA; area=Canada; matches=1,ok
-Olivia Rodrigo,drop dead,not_opm,,no,other,Olivia Rodrigo; country=US; area=United States; matches=1,ok
-Hev Abi,Alam Mo Ba Girl,opm,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Ace Banzuelo,Muli,opm,both,yes,tagalog,Ace Banzuelo; country=PH; area=Philippines; matches=1,ok
-Up Dharma Down,Unti-Unti,opm,both,yes,tagalog,Up Dharma Down; country=PH; area=Philippines; matches=1,ok
-PDL,Sa Susunod Na Lang,opm,both,yes,tagalog,PDL; country=PH; area=Philippines; matches=2,check (same-name artists; low artist confidence)
-NIKI,lowkey,not_opm,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
-Amiel Sol,Sa Bawat Sandali,opm,both,yes,tagalog,Amiel Sol; country=PH; area=Philippines; matches=1,ok
-Ariana Grande,hate that i made you love me,not_opm,,no,other,Ariana Grande; country=US; area=United States; matches=1,ok
-nicole,Kalendaryo,opm,both,yes,tagalog,Nicole; country=DE; area=Germany; matches=1,ok
-Robledo Timido,Gusto Ko Sakin Ka Lang,opm,both,yes,tagalog,Robledo Timido; country=-; area=Quezon City; matches=1,check (low artist confidence)
-Jan Roberts,Hirap Kalimutan,opm,both,yes,tagalog,,ok
-Arthur Nery,Pagsamo,opm,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
-LANY,ILYSB,not_opm,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
-gins&melodies,Babaero,opm,both,yes,tagalog,gins&melodies; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Grizzy Bub,Dito Ang Tingin,opm,language,unsure,tagalog,,check (low artist confidence)
-SuaveRenzo,BUMPIN,opm,artist,yes,other,,ok
-Soapdish,Tensionado,opm,both,yes,tagalog,Soapdish; country=PH; area=Philippines; matches=1,ok
-LANY,Malibu Nights,not_opm,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
-Paramore,The Only Exception,not_opm,,no,other,Paramore; country=US; area=United States; matches=2,check (same-name artists)
-NOBITA,Ikaw Lang,opm,both,yes,tagalog,Nobita; country=PH; area=Philippines; matches=2,check (same-name artists)
-Al James,Pa-umaga,opm,both,yes,tagalog,,ok
-Amiel Sol,Ikaw Lang Patutunguhan,opm,both,yes,tagalog,Amiel Sol; country=PH; area=Philippines; matches=1,ok
-Olivia Rodrigo,deja vu,not_opm,,no,other,Olivia Rodrigo; country=US; area=United States; matches=1,ok
-Silent Sanctuary,Kundiman,opm,both,yes,tagalog,Silent Sanctuary; country=PH; area=Philippines; matches=1,ok
-Sugarfree,Burnout,opm,artist,yes,other,Sugarfree; country=PH; area=Philippines; matches=4,check (same-name artists)
-Lo ki,Kagome,not_opm,,no,other,Lo ki; country=-; area=-; matches=1,ok
-Over October,Ikot,opm,both,yes,tagalog,Over October; country=PH; area=Philippines; matches=1,ok
-Orange & Lemons,Hanggang Kailan - Umuwi Ka Na Baby,opm,both,yes,tagalog,Orange and Lemons; country=PH; area=Philippines; matches=1,ok
-Realest Cram,Need Ya,opm,artist,yes,other,Realest Cram; country=PH; area=Philippines; matches=1,ok
-SIENNA SPIRO,Die On This Hill,not_opm,,no,other,Sienna Spiro; country=GB; area=United Kingdom; matches=1,ok
-Hev Abi,Walang Makapa,opm,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
-Le John,Naiilang,opm,both,yes,tagalog,,ok
-LANY,Super Far,not_opm,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
-Rihanna,Kiss It Better,not_opm,,no,other,Rihanna; country=US; area=United States; matches=2,check (same-name artists)
-LANY,you!,not_opm,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
-Jan Roberts,Patlang,opm,both,yes,tagalog,,ok
-Sugarcane,Leonora,opm,artist,yes,other,Sugarcane; country=PH; area=Philippines; matches=4,check (same-name artists)
-Shanti Dope,Nadarang,opm,both,yes,tagalog,Shanti Dope; country=PH; area=Philippines; matches=1,ok
-GDEE,Celebration,opm,artist,yes,other,,ok
-Olivia Dean,So Easy (To Fall In Love),not_opm,,no,other,Olivia Dean; country=GB; area=United Kingdom; matches=1,ok
-Bosx1ne,Need You,opm,artist,yes,other,Bosx1ne; country=PH; area=Philippines; matches=1,ok
-O.C. Dawgs,Akala Ko Nung Una,opm,both,yes,tagalog,O.C. Dawgs; country=PH; area=Philippines; matches=1,ok
-Snow Patrol,Chasing Cars,not_opm,,no,other,Snow Patrol; country=GB; area=United Kingdom; matches=1,ok
-Jan Roberts,Sagip,opm,both,yes,tagalog,,ok
-El Manu,Hindi Ako Mawawala - Stripped,opm,both,yes,tagalog,,ok
-Ex Battallion,Hugot,opm,both,yes,tagalog,,ok
-TONEEJAY,711,opm,both,yes,tagalog,TONEEJAY; country=PH; area=Philippines; matches=1,ok
-Just Hush,Maikee's Letters,opm,both,yes,tagalog,,ok
-Adie,Tahanan,opm,both,yes,tagalog,Adie; country=PH; area=Philippines; matches=3,check (same-name artists)
-Keyshia Cole,Love,not_opm,,no,other,Keyshia Cole; country=US; area=United States; matches=1,ok
-Stephen Speaks,Passenger Seat,not_opm,,no,other,Stephen Speaks; country=US; area=United States; matches=1,ok
-Maroon 5,She Will Be Loved - Radio Mix,not_opm,,no,other,Maroon 5; country=US; area=United States; matches=1,ok
-Ricky Montgomery,Mr Loverman,not_opm,,no,other,Ricky Montgomery; country=-; area=Los Angeles; matches=1,ok
-H.E.R.,Best Part,not_opm,,no,other,H.E.R.; country=US; area=United States; matches=1,ok
-Ed Sheeran,Thinking out Loud,not_opm,,no,other,Ed Sheeran; country=GB; area=United Kingdom; matches=3,check (same-name artists)
-SIENNA SPIRO,Great Expectation,not_opm,,no,other,Sienna Spiro; country=GB; area=United Kingdom; matches=1,ok
-Rico Blanco,You'll Be Safe Here,opm,artist,yes,other,Rico Blanco; country=PH; area=Philippines; matches=1,ok
-December Avenue,Eroplanong Papel,opm,both,yes,tagalog,December Avenue; country=PH; area=Philippines; matches=1,ok
-juan karlos,ERE,opm,artist,yes,unsure,juan karlos; country=PH; area=Philippines; matches=1,ok
-Ariana Grande,Santa Tell Me,not_opm,,no,other,Ariana Grande; country=US; area=United States; matches=1,ok
-Ben&Ben,Kathang Isip,opm,both,yes,tagalog,Ben&Ben; country=-; area=Manila; matches=1,ok
-Hale,Kung Wala Ka,opm,both,yes,tagalog,Hale; country=PH; area=Philippines; matches=1,ok
-Earl Agustin,Dito Sa'kin,opm,both,yes,tagalog,Earl Agustin; country=PH; area=Philippines; matches=1,ok
-Edwin McCain,I'll Be,not_opm,,no,other,Edwin McCain; country=CA; area=Canada; matches=2,check (same-name artists)
-Parokya Ni Edgar,Pangarap Lang Kita,opm,both,yes,tagalog,Parokya ni Edgar; country=PH; area=Philippines; matches=1,ok
-Justin Bieber,Beauty And A Beat,not_opm,,no,other,Justin Bieber; country=CA; area=Canada; matches=1,ok
-Jireh Lim,Buko,opm,both,yes,tagalog,Jireh Lim; country=PH; area=Philippines; matches=1,ok
-NIKI,The Apartment We Won't Share,not_opm,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
-Flow G,Driftstar,opm,artist,yes,other,,ok
-Loonie,Palaisipan,opm,both,yes,tagalog,Loonie; country=PH; area=Philippines; matches=4,check (same-name artists)
-Lil Eddie,Statue,not_opm,,no,other,,ok
-Skusta Clee,Kalimutan Ka,opm,both,yes,tagalog,Skusta Clee; country=PH; area=Philippines; matches=1,ok
-Arthur Nery,Na naman,opm,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
-Miguel,damned,not_opm,,no,other,Miguel; country=US; area=United States; matches=1,ok
-Arthur Nery,Di Nakakasawa,opm,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
-Mariah Carey,All I Want for Christmas Is You,not_opm,,no,other,Mariah Carey; country=US; area=United States; matches=1,ok
-Silent Sanctuary,Ikaw Lamang,opm,both,yes,tagalog,Silent Sanctuary; country=PH; area=Philippines; matches=1,ok
-Justin Bieber,Mistletoe,not_opm,,no,other,Justin Bieber; country=CA; area=Canada; matches=1,ok
-B.o.B,Nothin' on You,not_opm,,no,other,,ok
-Gigi Perez,Sailor Song,not_opm,override,no,other,Gigi Perez; country=-; area=Brooklyn; matches=1,ok
-SCOOP DOGG,Moolah,opm,both,yes,tagalog,SCOOP DOGG; country=PH; area=Philippines; matches=1,ok
+artist,track,label,opm_verified,reason,artist_verdict,language_verdict,mb_evidence,flag
+SHEAN,ako ang bagyo,opm,True,both,yes,tagalog,SHEAN; country=-; area=-; matches=1,ok
+GDEE,Alice,opm,False,artist,yes,unsure,,check (low language confidence)
+Mariah Deborah,Na Para Bang,opm,True,both,yes,tagalog,Mariah Deborah; country=-; area=Pangasinan; matches=1,check (low artist confidence)
+Jin DC,Totoong tayo,opm,True,both,yes,tagalog,Jin DC; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Esremborak,Mahal Magmahal,opm,True,both,yes,tagalog,Esremborak; country=PH; area=Philippines; matches=1,check (low artist confidence)
+HELLMERRY,Summer Crush,opm,True,artist,yes,other,HELLMERRY; country=PH; area=Philippines; matches=1,ok
+RAPROJECT SIX,Baby 123,opm,False,artist,yes,unsure,RAPROJECT SIX; country=-; area=-; matches=1,check (low language confidence)
+Uncle Dags,Weng Weng,opm,True,both,yes,tagalog,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Panty Droppaz League,Yakap 2018,opm,True,language,unsure,tagalog,,check (low artist confidence)
+nicole,Panaginip,opm,True,both,yes,tagalog,Nicole; country=DE; area=Germany; matches=1,ok
+RAPROJECT SIX,Alabang,opm,False,both,yes,tagalog,RAPROJECT SIX; country=-; area=-; matches=1,ok
+fitterkarma,Kalapastangan,opm,True,both,yes,tagalog,fitterkarma; country=-; area=National Capital Region; matches=1,check (low artist confidence)
+Kyle Raphael,Libu-Libong Buwan (Uuwian),opm,True,both,yes,tagalog,Kyle Raphael; country=-; area=Davao City; matches=1,check (low artist confidence)
+La Mave,Chinay,opm,True,both,yes,tagalog,,ok
+Uncle Dags,Buenos Dias,opm,True,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+groundZERO Records,TMA,opm,True,artist,yes,unsure,groundZERO Records; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+Ashe,Stop The Wedding!,not_opm,False,,no,other,Ashe; country=US; area=United States; matches=3,check (same-name artists)
+La Mave,Dominga,opm,True,both,yes,tagalog,,ok
+Hev Abi,ICED COFFEE O MANGO SHAKE,opm,True,artist,yes,other,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Olivia Rodrigo,the cure,not_opm,False,,no,other,Olivia Rodrigo; country=US; area=United States; matches=1,ok
+HELLMERRY,4:AM,opm,True,artist,yes,other,HELLMERRY; country=PH; area=Philippines; matches=1,ok
+Jamie Miller,Babydoll,not_opm,False,,no,other,,ok
+Cup of Joe,Multo,opm,True,both,yes,tagalog,Cup of Joe; country=PH; area=Philippines; matches=1,check (low artist confidence)
+RAPROJECT SIX,Shuloks,opm,False,artist,yes,unsure,RAPROJECT SIX; country=-; area=-; matches=1,check (low language confidence)
+ADÉLA,Ain't In LA,not_opm,False,override,no,other,ADÉLA; country=SK; area=Slovakia; matches=2,ok
+fitterkarma,Pag-Ibig ay Kanibalismo II,opm,True,both,yes,tagalog,fitterkarma; country=-; area=National Capital Region; matches=1,check (low artist confidence)
+GEHLEE,Closer,opm,True,override,yes,other,,ok
+RAPROJECT SIX,Eyes Can't Lie,opm,False,artist,yes,unsure,RAPROJECT SIX; country=-; area=-; matches=1,check (low language confidence)
+Adie,Paraluman,opm,True,both,yes,tagalog,Adie; country=PH; area=Philippines; matches=3,check (same-name artists)
+El Manu,Hindi Ako Mawawala,opm,False,both,yes,tagalog,,ok
+shirebound,Pahintulot,opm,True,both,yes,tagalog,,ok
+Esremborak,Tenchu,opm,True,artist,yes,unsure,Esremborak; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+GHR,Margarita,opm,True,language,unsure,tagalog,,check (low artist confidence)
+LANY,'Cause You Have To,not_opm,False,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
+kiddotin,Ayoko Maging Kaibigan,opm,True,both,yes,tagalog,kiddotin; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Skusta Clee,Since Day One,opm,True,both,yes,tagalog,Skusta Clee; country=PH; area=Philippines; matches=1,ok
+The 1975,About You,not_opm,False,,no,other,The 1975; country=GB; area=United Kingdom; matches=1,ok
+Arthur Nery,Isa lang,opm,True,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
+IV OF SPADES,Kabisado,opm,True,both,yes,tagalog,IV of Spades; country=PH; area=Philippines; matches=1,ok
+Ben&Ben,Lifetime (Reimagined),opm,True,artist,yes,other,Ben&Ben; country=-; area=Manila; matches=1,ok
+Uncle Dags,1990,opm,True,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+DENȲ,Alam Ko Na,opm,True,both,yes,tagalog,DENȲ; country=PH; area=Philippines; matches=1,check (low artist confidence)
+HELLMERRY,Gangsta Baby,opm,True,both,yes,tagalog,HELLMERRY; country=PH; area=Philippines; matches=1,ok
+Jolianne,Palayo Sa Mundo,opm,True,both,yes,tagalog,Jolianne; country=PH; area=Philippines; matches=1,check (low artist confidence)
+December Avenue,Bulong,opm,True,both,yes,tagalog,December Avenue; country=PH; area=Philippines; matches=1,ok
+The Script,The Man Who Can't Be Moved,not_opm,False,,no,other,The Script; country=IE; area=Ireland; matches=1,ok
+NIKI,Backburner,not_opm,False,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
+Cup of Joe,Pahina,opm,True,both,yes,tagalog,Cup of Joe; country=PH; area=Philippines; matches=1,check (low artist confidence)
+LANY,XXL,not_opm,False,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
+Gat Putch,MATIKAS,opm,True,both,yes,tagalog,Gat Putch; country=PH; area=Philippines; matches=1,check (low artist confidence)
+ADÉLA,Nicole Kidman,not_opm,False,override,no,other,ADÉLA; country=SK; area=Slovakia; matches=2,ok
+La Mave,Vibrate,opm,True,both,yes,tagalog,,ok
+Alex Crichton,What If I Call,not_opm,False,,no,other,Alex Crichton; country=-; area=Ottawa; matches=1,ok
+LANY,Stuck,not_opm,False,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
+Uncle Dags,Bodybag,opm,True,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+Bleachers,"Merry Christmas, Please Don't Call",not_opm,False,,no,other,Bleachers; country=US; area=United States; matches=1,ok
+Shanti Dope,City Girl,opm,True,both,yes,tagalog,Shanti Dope; country=PH; area=Philippines; matches=1,ok
+OLG Zak,Ipagdadamot Kita,opm,True,both,yes,tagalog,OLG Zak; country=PH; area=Philippines; matches=1,check (low artist confidence)
+HELLMERRY,My Day,opm,True,artist,yes,unsure,HELLMERRY; country=PH; area=Philippines; matches=1,check (low language confidence)
+HELLMERRY,Anghell,opm,True,both,yes,tagalog,HELLMERRY; country=PH; area=Philippines; matches=1,ok
+December Avenue,Saksi Ang Langit,opm,True,both,yes,tagalog,December Avenue; country=PH; area=Philippines; matches=1,ok
+Bruno Mars,Risk It All,not_opm,False,,no,other,Bruno Mars; country=US; area=United States; matches=1,ok
+IV OF SPADES,Mundo,opm,True,both,yes,tagalog,IV of Spades; country=PH; area=Philippines; matches=1,ok
+Arthur Nery,TAKE ALL THE LOVE,opm,True,artist,yes,unsure,Arthur Nery; country=PH; area=Philippines; matches=1,check (low language confidence)
+Calein,Umaasa,opm,True,both,yes,tagalog,Calein; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Hev Abi,Paano Ka Ba?,opm,True,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
+shirebound,Waltz of Four Left Feet,opm,True,both,yes,tagalog,,ok
+Daniel Caesar,Who Knows,not_opm,False,,no,other,Daniel Caesar; country=CA; area=Canada; matches=1,ok
+The Weeknd,Hong Kong,not_opm,False,,no,other,The Weeknd; country=CA; area=Canada; matches=1,ok
+Ace Banzuelo,Muli (Secret Verse),opm,True,both,yes,tagalog,Ace Banzuelo; country=PH; area=Philippines; matches=1,ok
+Gaspari,COUNT 2 10,opm,True,artist,yes,unsure,Gaspari; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+Shanti Dope,Palagi,opm,True,both,yes,tagalog,Shanti Dope; country=PH; area=Philippines; matches=1,ok
+Katy Perry,The One That Got Away,not_opm,False,,no,other,Katy Perry; country=US; area=United States; matches=1,ok
+Dilaw,Janice,opm,True,artist,yes,unsure,Dilaw; country=-; area=Baguio City; matches=1,check (low language confidence)
+sombr,back to friends,not_opm,False,override,no,other,sombr; country=US; area=United States; matches=1,ok
+Olivia Rodrigo,stupid song,not_opm,False,,no,other,Olivia Rodrigo; country=US; area=United States; matches=1,ok
+Uncle Dags,Hasta La Vista,opm,True,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+Malcolm Todd,Earrings,not_opm,False,override,no,other,Malcolm Todd; country=US; area=United States; matches=1,ok
+Earl Agustin,Pag-ibig ng Ikaw at Ako,opm,True,both,yes,tagalog,Earl Agustin; country=PH; area=Philippines; matches=1,ok
+LANY,13,not_opm,False,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
+El Manu,Tahanan,opm,False,both,yes,tagalog,,ok
+This Band,Nang Iwan,opm,True,both,yes,tagalog,,ok
+Just Hush,Co-Pilot,opm,True,override,yes,other,,ok
+Daniel Caesar,Always,not_opm,False,,no,other,Daniel Caesar; country=CA; area=Canada; matches=1,ok
+Gat Putch,Halik Sobrang Diin Pt. 2,opm,True,both,yes,tagalog,Gat Putch; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Hev Abi,Para Sa Streets,opm,True,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Up Dharma Down,Tadhana,opm,True,both,yes,tagalog,Up Dharma Down; country=PH; area=Philippines; matches=1,ok
+Arthur Nery,Binhi,opm,True,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
+Grizzy Bub,ULTI AGAD,opm,True,language,unsure,tagalog,,check (low artist confidence)
+NIKI,Oceans & Engines,not_opm,False,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
+NIKI,Take A Chance With Me,not_opm,False,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
+Olivia Dean,Man I Need,not_opm,False,,no,other,Olivia Dean; country=GB; area=United Kingdom; matches=1,ok
+BLAZiNBONE,Blow My Mind,unknown,False,,unsure,other,,check (low artist confidence; unknown)
+Ed Sheeran,Lego House,not_opm,False,,no,other,Ed Sheeran; country=GB; area=United Kingdom; matches=3,check (same-name artists)
+The Goo Goo Dolls,Iris,not_opm,False,,no,other,,ok
+Gat Putch,Halik Sobrang Diin,opm,True,both,yes,tagalog,Gat Putch; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Adie,Mahika,opm,True,both,yes,tagalog,Adie; country=PH; area=Philippines; matches=3,check (same-name artists)
+Harry Styles,Coming Up Roses,not_opm,False,,no,other,Harry Styles; country=-; area=England; matches=1,ok
+Unique Salonga,Sino,opm,True,both,yes,tagalog,Unique Salonga; country=PH; area=Philippines; matches=1,ok
+JAO,TORPE,opm,True,artist,yes,unsure,JAO; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+John Roa,Larawan,opm,True,both,yes,tagalog,,ok
+GRA the Great,So Bad,opm,True,both,yes,tagalog,,ok
+The 1975,All I Need To Hear,not_opm,False,,no,other,The 1975; country=GB; area=United Kingdom; matches=1,ok
+Katy Perry,Thinking Of You,not_opm,False,,no,other,Katy Perry; country=US; area=United States; matches=1,ok
+Rico Blanco,Your Universe,opm,True,artist,yes,other,Rico Blanco; country=PH; area=Philippines; matches=1,ok
+Kira,MYSB (Miss You so Bad),opm,True,override,yes,other,KIRA; country=DE; area=Germany; matches=2,ok
+Yuridope,Rosas,opm,True,both,yes,tagalog,Yuridope; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Alex Crichton,"Merry Christmas, i miss you",not_opm,False,,no,other,Alex Crichton; country=-; area=Ottawa; matches=1,ok
+Miguel,Sure Thing,not_opm,False,,no,other,Miguel; country=US; area=United States; matches=1,ok
+Silent Sanctuary,14,opm,True,artist,yes,other,Silent Sanctuary; country=PH; area=Philippines; matches=1,ok
+Skusta Clee,Nasan' ka Na Ba,opm,True,both,yes,tagalog,Skusta Clee; country=PH; area=Philippines; matches=1,ok
+Mac Miller,Cinderella,not_opm,False,,no,other,Mac Miller; country=US; area=United States; matches=1,ok
+Bruno Mars,Just the Way You Are,not_opm,False,,no,other,Bruno Mars; country=US; area=United States; matches=1,ok
+Lauv,I Like Me Better,not_opm,False,,no,other,Lauv; country=US; area=United States; matches=1,ok
+Lauv,Mean It,not_opm,False,,no,other,Lauv; country=US; area=United States; matches=1,ok
+Earl Agustin,Tibok,opm,True,both,yes,tagalog,Earl Agustin; country=PH; area=Philippines; matches=1,ok
+Hev Abi,PWEDE BANG?,opm,True,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Uncle Dags,Origimal,opm,True,artist,yes,unsure,Uncle Dags; country=PH; area=Philippines; matches=1,check (low artist confidence; low language confidence)
+Shawn Mendes,Treat You Better,not_opm,False,,no,other,Shawn Mendes; country=CA; area=Canada; matches=1,ok
+Olivia Rodrigo,drop dead,not_opm,False,,no,other,Olivia Rodrigo; country=US; area=United States; matches=1,ok
+Hev Abi,Alam Mo Ba Girl,opm,True,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Ace Banzuelo,Muli,opm,True,both,yes,tagalog,Ace Banzuelo; country=PH; area=Philippines; matches=1,ok
+Up Dharma Down,Unti-Unti,opm,True,both,yes,tagalog,Up Dharma Down; country=PH; area=Philippines; matches=1,ok
+PDL,Sa Susunod Na Lang,opm,True,both,yes,tagalog,PDL; country=PH; area=Philippines; matches=2,check (same-name artists; low artist confidence)
+NIKI,lowkey,not_opm,False,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
+Amiel Sol,Sa Bawat Sandali,opm,True,both,yes,tagalog,Amiel Sol; country=PH; area=Philippines; matches=1,ok
+Ariana Grande,hate that i made you love me,not_opm,False,,no,other,Ariana Grande; country=US; area=United States; matches=1,ok
+nicole,Kalendaryo,opm,True,both,yes,tagalog,Nicole; country=DE; area=Germany; matches=1,ok
+Robledo Timido,Gusto Ko Sakin Ka Lang,opm,True,both,yes,tagalog,Robledo Timido; country=-; area=Quezon City; matches=1,check (low artist confidence)
+Jan Roberts,Hirap Kalimutan,opm,True,both,yes,tagalog,,ok
+Arthur Nery,Pagsamo,opm,True,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
+LANY,ILYSB,not_opm,False,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
+gins&melodies,Babaero,opm,True,both,yes,tagalog,gins&melodies; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Grizzy Bub,Dito Ang Tingin,opm,True,language,unsure,tagalog,,check (low artist confidence)
+SuaveRenzo,BUMPIN,opm,False,artist,yes,other,,ok
+Soapdish,Tensionado,opm,True,both,yes,tagalog,Soapdish; country=PH; area=Philippines; matches=1,ok
+LANY,Malibu Nights,not_opm,False,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
+Paramore,The Only Exception,not_opm,False,,no,other,Paramore; country=US; area=United States; matches=2,check (same-name artists)
+NOBITA,Ikaw Lang,opm,True,both,yes,tagalog,Nobita; country=PH; area=Philippines; matches=2,check (same-name artists)
+Al James,Pa-umaga,opm,False,both,yes,tagalog,,ok
+Amiel Sol,Ikaw Lang Patutunguhan,opm,True,both,yes,tagalog,Amiel Sol; country=PH; area=Philippines; matches=1,ok
+Olivia Rodrigo,deja vu,not_opm,False,,no,other,Olivia Rodrigo; country=US; area=United States; matches=1,ok
+Silent Sanctuary,Kundiman,opm,True,both,yes,tagalog,Silent Sanctuary; country=PH; area=Philippines; matches=1,ok
+Sugarfree,Burnout,opm,True,artist,yes,other,Sugarfree; country=PH; area=Philippines; matches=4,check (same-name artists)
+Lo ki,Kagome,not_opm,False,,no,other,Lo ki; country=-; area=-; matches=1,ok
+Over October,Ikot,opm,True,both,yes,tagalog,Over October; country=PH; area=Philippines; matches=1,ok
+Orange & Lemons,Hanggang Kailan - Umuwi Ka Na Baby,opm,True,both,yes,tagalog,Orange and Lemons; country=PH; area=Philippines; matches=1,ok
+Realest Cram,Need Ya,opm,True,artist,yes,other,Realest Cram; country=PH; area=Philippines; matches=1,ok
+SIENNA SPIRO,Die On This Hill,not_opm,False,,no,other,Sienna Spiro; country=GB; area=United Kingdom; matches=1,ok
+Hev Abi,Walang Makapa,opm,True,both,yes,tagalog,Hev Abi; country=PH; area=Philippines; matches=1,check (low artist confidence)
+Le John,Naiilang,opm,True,both,yes,tagalog,,ok
+LANY,Super Far,not_opm,False,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
+Rihanna,Kiss It Better,not_opm,False,,no,other,Rihanna; country=US; area=United States; matches=2,check (same-name artists)
+LANY,you!,not_opm,False,,no,other,LANY; country=US; area=United States; matches=4,check (same-name artists)
+Jan Roberts,Patlang,opm,True,both,yes,tagalog,,ok
+Sugarcane,Leonora,opm,True,artist,yes,other,Sugarcane; country=PH; area=Philippines; matches=4,check (same-name artists)
+Shanti Dope,Nadarang,opm,True,both,yes,tagalog,Shanti Dope; country=PH; area=Philippines; matches=1,ok
+GDEE,Celebration,opm,False,artist,yes,other,,ok
+Olivia Dean,So Easy (To Fall In Love),not_opm,False,,no,other,Olivia Dean; country=GB; area=United Kingdom; matches=1,ok
+Bosx1ne,Need You,opm,True,artist,yes,other,Bosx1ne; country=PH; area=Philippines; matches=1,ok
+O.C. Dawgs,Akala Ko Nung Una,opm,True,both,yes,tagalog,O.C. Dawgs; country=PH; area=Philippines; matches=1,ok
+Snow Patrol,Chasing Cars,not_opm,False,,no,other,Snow Patrol; country=GB; area=United Kingdom; matches=1,ok
+Jan Roberts,Sagip,opm,True,both,yes,tagalog,,ok
+El Manu,Hindi Ako Mawawala - Stripped,opm,False,both,yes,tagalog,,ok
+Ex Battallion,Hugot,opm,False,both,yes,tagalog,,ok
+TONEEJAY,711,opm,True,both,yes,tagalog,TONEEJAY; country=PH; area=Philippines; matches=1,ok
+Just Hush,Maikee's Letters,opm,True,both,yes,tagalog,,ok
+Adie,Tahanan,opm,True,both,yes,tagalog,Adie; country=PH; area=Philippines; matches=3,check (same-name artists)
+Keyshia Cole,Love,not_opm,False,,no,other,Keyshia Cole; country=US; area=United States; matches=1,ok
+Stephen Speaks,Passenger Seat,not_opm,False,,no,other,Stephen Speaks; country=US; area=United States; matches=1,ok
+Maroon 5,She Will Be Loved - Radio Mix,not_opm,False,,no,other,Maroon 5; country=US; area=United States; matches=1,ok
+Ricky Montgomery,Mr Loverman,not_opm,False,,no,other,Ricky Montgomery; country=-; area=Los Angeles; matches=1,ok
+H.E.R.,Best Part,not_opm,False,,no,other,H.E.R.; country=US; area=United States; matches=1,ok
+Ed Sheeran,Thinking out Loud,not_opm,False,,no,other,Ed Sheeran; country=GB; area=United Kingdom; matches=3,check (same-name artists)
+SIENNA SPIRO,Great Expectation,not_opm,False,,no,other,Sienna Spiro; country=GB; area=United Kingdom; matches=1,ok
+Rico Blanco,You'll Be Safe Here,opm,True,artist,yes,other,Rico Blanco; country=PH; area=Philippines; matches=1,ok
+December Avenue,Eroplanong Papel,opm,True,both,yes,tagalog,December Avenue; country=PH; area=Philippines; matches=1,ok
+juan karlos,ERE,opm,True,artist,yes,unsure,juan karlos; country=PH; area=Philippines; matches=1,ok
+Ariana Grande,Santa Tell Me,not_opm,False,,no,other,Ariana Grande; country=US; area=United States; matches=1,ok
+Ben&Ben,Kathang Isip,opm,True,both,yes,tagalog,Ben&Ben; country=-; area=Manila; matches=1,ok
+Hale,Kung Wala Ka,opm,True,both,yes,tagalog,Hale; country=PH; area=Philippines; matches=1,ok
+Earl Agustin,Dito Sa'kin,opm,True,both,yes,tagalog,Earl Agustin; country=PH; area=Philippines; matches=1,ok
+Edwin McCain,I'll Be,not_opm,False,,no,other,Edwin McCain; country=CA; area=Canada; matches=2,check (same-name artists)
+Parokya Ni Edgar,Pangarap Lang Kita,opm,True,both,yes,tagalog,Parokya ni Edgar; country=PH; area=Philippines; matches=1,ok
+Justin Bieber,Beauty And A Beat,not_opm,False,,no,other,Justin Bieber; country=CA; area=Canada; matches=1,ok
+Jireh Lim,Buko,opm,True,both,yes,tagalog,Jireh Lim; country=PH; area=Philippines; matches=1,ok
+NIKI,The Apartment We Won't Share,not_opm,False,,no,other,NIKI; country=ID; area=Indonesia; matches=3,check (same-name artists)
+Flow G,Driftstar,opm,False,artist,yes,other,,ok
+Loonie,Palaisipan,opm,True,both,yes,tagalog,Loonie; country=PH; area=Philippines; matches=4,check (same-name artists)
+Lil Eddie,Statue,not_opm,False,,no,other,,ok
+Skusta Clee,Kalimutan Ka,opm,True,both,yes,tagalog,Skusta Clee; country=PH; area=Philippines; matches=1,ok
+Arthur Nery,Na naman,opm,True,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
+Miguel,damned,not_opm,False,,no,other,Miguel; country=US; area=United States; matches=1,ok
+Arthur Nery,Di Nakakasawa,opm,True,both,yes,tagalog,Arthur Nery; country=PH; area=Philippines; matches=1,ok
+Mariah Carey,All I Want for Christmas Is You,not_opm,False,,no,other,Mariah Carey; country=US; area=United States; matches=1,ok
+Silent Sanctuary,Ikaw Lamang,opm,True,both,yes,tagalog,Silent Sanctuary; country=PH; area=Philippines; matches=1,ok
+Justin Bieber,Mistletoe,not_opm,False,,no,other,Justin Bieber; country=CA; area=Canada; matches=1,ok
+B.o.B,Nothin' on You,not_opm,False,,no,other,,ok
+Gigi Perez,Sailor Song,not_opm,False,override,no,other,Gigi Perez; country=-; area=Brooklyn; matches=1,ok
+SCOOP DOGG,Moolah,opm,True,both,yes,tagalog,SCOOP DOGG; country=PH; area=Philippines; matches=1,ok
