@@ -19,7 +19,7 @@ from src import kworb, opm, youtube
 DATA = Path(__file__).resolve().parent.parent / "data"
 STAGING_DIR = DATA / "staging"
 BUDGET_FILE = DATA / "cache" / "search_budget.json"  # {"day": quota day, "searched": n}
-MAX_SEARCHES = 90  # 100 units each: 9,000 of 10,000, the rest is for stats
+MAX_SEARCHES = 90  # margin under the search.list limit of 100 calls/day
 YT_COLS = ("video_id", "views", "likes", "comments", "collected_at")
 COLS = ("date", "rank", "track", "artist", "spotify_id", "streams", "days_on_chart",
         "video_id", "views", "likes", "comments", "is_opm", "collected_at")

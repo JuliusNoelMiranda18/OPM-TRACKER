@@ -1,8 +1,8 @@
 """YouTube Data API v3 helpers: find a song's video and read its public stats.
 
 Three jobs:
-  1. find_video_id(): one search per song (100 quota units each) -> top video id.
-  2. fetch_stats(): views/likes/comments for many video ids, 50 per call (1 unit per call).
+  1. find_video_id(): one search per song (1 unit, own bucket of 100 calls/day) -> top video id.
+  2. fetch_stats(): views/likes/comments for many video ids, 50 per call (1 unit per call, separate 10,000/day bucket).
   3. get_video_ids(): resolve ids for many songs using a JSON cache, so each song is searched once ever.
 
 Depends on: requests (REST calls, no Google client), src.config (YOUTUBE_API_KEY).
@@ -24,7 +24,7 @@ CACHE_FILE = Path(__file__).resolve().parent.parent / "data" / "cache" / "video_
 def find_video_id(track, artist):
     """Search YouTube for a song and return the top result's video id.
 
-    Args: track, song title; artist, artist name. Costs 100 quota units per call.
+    Args: track, song title; artist, artist name. Costs 1 unit of the 100/day search bucket.
     Returns the videoId string, or None if the search has no results.
     Raises requests.HTTPError on any non-200 response (including quotaExceeded).
     """
@@ -40,7 +40,7 @@ def find_video_id(track, artist):
 def fetch_stats(video_ids):
     """Fetch public statistics for many videos.
 
-    Args: video_ids, list of YouTube video id strings. 1 quota unit per batch of 50.
+    Args: video_ids, list of YouTube video id strings. 1 unit per batch of 50, from the 10,000/day bucket.
     Returns {video_id: {"views", "likes", "comments"}} with ints, or None for a
     count that is hidden (key missing). An id absent from the response (deleted or
     private video) gets all three as None. Raises requests.HTTPError on a non-200.
