@@ -1,10 +1,12 @@
-"""Daily collection run: PH chart -> YouTube ids and stats -> OPM labels -> staging CSV.
+"""Daily run: PH chart -> YouTube ids and stats -> OPM labels -> staging CSV -> Supabase.
 
-Run: python -m src.daily --dry-run   (writes data/staging/<chart date>.csv; DB loading is Stage 2).
+Run: python -m src.daily             (collect, validate, load)
+     python -m src.daily --dry-run   (staging CSV only; never touches the database)
 
-Depends on: src.kworb, src.youtube, src.opm; data/cache/video_ids.json (read),
+Depends on: src.kworb, src.youtube, src.opm, src.db (which runs src.checks), src.config;
+data/cache/video_ids.json (read; seeded from the database),
 data/cache/search_budget.json (searches already spent in the current quota day).
-Used by: run by hand now; daily.yml from Stage 2.
+Used by: run by hand; daily.yml (planned).
 """
 import argparse
 import csv
@@ -14,7 +16,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from src import kworb, opm, youtube
+import psycopg
+
+from src import config, db, kworb, opm, youtube
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 STAGING_DIR = DATA / "staging"
@@ -81,24 +85,34 @@ def save_csv(rows, path):
     tmp.replace(path)
 
 
-def main():
-    """Collect today's chart, print the top 5 and save everything to the staging CSV.
+def seed_video_ids(known):
+    """Add the database's video ids to the JSON cache, so a blank machine does not search them again.
 
-    Reads --dry-run from the command line; without it, exits with a message (no DB yet).
-    Returns nothing. Source errors (kworb, YouTube) propagate and nothing is saved;
-    a failed MusicBrainz or Groq call just leaves songs "unknown". collected_at is the UTC time
-    of the stats fetch (YouTube totals are as of then, not the chart date).
+    Args: known, {spotify_id: video_id} from db.video_ids. Returns nothing. An id already
+    in the local cache wins. Raises json.JSONDecodeError on a corrupt cache.
     """
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--dry-run", action="store_true")
-    if not parser.parse_args().dry_run:
-        sys.exit("Only --dry-run works for now: database loading is Stage 2.")
+    cache = (json.loads(youtube.CACHE_FILE.read_text(encoding="utf-8"))
+             if youtube.CACHE_FILE.exists() else {})
+    youtube.CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    youtube.CACHE_FILE.write_text(json.dumps({**known, **cache}), encoding="utf-8")
 
+
+def collect(stored_labels):
+    """Collect today's chart, label it, print the top 5 and save the staging CSV.
+
+    Args: stored_labels, {spotify_id: label dict} from db.opm_labels ({} for a dry run);
+    those songs are not sent to MusicBrainz or Groq. Returns the saved rows.
+    Source errors (kworb, YouTube) propagate and nothing is saved; a failed MusicBrainz or
+    Groq call just leaves songs "unknown". collected_at is the UTC time of the stats fetch
+    (YouTube totals are as of then, not the chart date).
+    """
     chart = kworb.fetch_daily_chart()
     ids = video_ids_within_budget(chart)
     stats = youtube.fetch_stats(list(ids.values()))
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    labels = opm.label_songs((r["artist"], r["track"]) for r in chart)
+    labels = opm.label_songs(((r["artist"], r["track"]) for r in chart),
+                             {(r["artist"], r["track"]): stored_labels[r["spotify_id"]]
+                              for r in chart if r["spotify_id"] in stored_labels})
 
     rows = []
     for r in chart:
@@ -114,6 +128,60 @@ def main():
         print(f"{r['rank']}. {r['track']} - {r['artist']} | streams {r['streams']} | "
               f"views {r['views'] or '-'} | {r['is_opm']} ({'verified' if r['opm_verified'] else 'unverified'})")
     print(f"saved {len(rows)} rows to {path}")
+    return rows
+
+
+def safe_error(e):
+    """Return an exception as one printable line without secrets.
+
+    Args: e, any exception. Database errors show only the server's message: client-side
+    ones can echo the connection string. Configured secrets are masked in all others.
+    """
+    if isinstance(e, psycopg.Error):
+        return f"{type(e).__name__}: {e.diag.message_primary or 'connection or client error (details hidden)'}"
+    text = f"{type(e).__name__}: {e}"
+    for secret in (config.SUPABASE_DB_URL, config.YOUTUBE_API_KEY, config.GROQ_API_KEY, config.DISCORD_WEBHOOK_URL):
+        if secret and secret.strip():
+            text = text.replace(secret.strip(), "***")
+    return text
+
+
+def main():
+    """Run the pipeline; with --dry-run stop after the staging CSV and never open the database.
+
+    Returns nothing. Any failure exits with status 1 and a one-line message (no traceback,
+    see safe_error). A failure before db.load is recorded as a failed pipeline_runs row if
+    the database is reachable; db.load records its own.
+    """
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true")
+    dry_run = parser.parse_args().dry_run
+
+    loading = False
+    try:
+        labels = {}
+        if not dry_run:
+            # closed before collecting: lookups can take minutes and an idle connection may be dropped
+            with db.connect() as conn:
+                seed_video_ids(db.video_ids(conn))
+                labels = db.opm_labels(conn)
+        rows = collect(labels)
+        if dry_run:
+            return
+        artists = opm.artist_evidence(r["artist"] for r in rows)
+        with db.connect() as conn:
+            loading = True
+            run_id, loaded, issues = db.load(conn, rows, "daily", artists)
+        print(f"run {run_id}: {loaded} of {len(rows)} rows loaded, {len(issues)} dq entries")
+    except Exception as e:
+        message = safe_error(e)
+        if not (dry_run or loading):
+            try:
+                with db.connect() as conn:
+                    db.record_failure(conn, message)
+            except Exception as record_error:
+                print(f"could not record the failed run: {safe_error(record_error)}", file=sys.stderr)
+        sys.exit(f"daily run failed: {message}")
 
 
 if __name__ == "__main__":

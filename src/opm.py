@@ -8,7 +8,8 @@ nothing else, and answers are cached, so each artist/song is asked once.
 
 Depends on: requests (MusicBrainz), groq, src.config; data/artist_overrides.csv,
 data/song_overrides.csv, data/cache/opm_labels.json, data/cache/groq_labels.json.
-Used by: daily, scripts/review_opm. The caches move to the database in Stage 2.3.
+Used by: daily, scripts/review_opm, scripts/load_history (artist_evidence). The JSON caches are
+local only; daily passes labels already stored in dim_track to label_songs so they are not redone.
 """
 import csv
 import json
@@ -271,16 +272,47 @@ def artist_evidence(artists):
     return out
 
 
-def label_songs(songs):
+def _apply_overrides(stored, override, by_hand):
+    """Re-apply the owner's override files to a label stored in the database (no I/O).
+
+    Args: stored, {label, verified, reason, language} from db.opm_labels; override, the
+    artist override or None; by_hand, the song override verdict dict or None.
+    Returns stored unchanged without overrides, else a dict with those four keys.
+    The artist verdict is inferred from the stored label and reason. An overridden result of
+    "unknown" gets reason "override" so the upsert replaces the old label.
+    """
+    if not (override or by_hand):
+        return stored
+    label, reason = stored["label"], stored["reason"]
+    by_artist = reason in ("artist", "both") or (reason == "override" and label == "opm")
+    artist = "yes" if by_artist else "no" if label == "not_opm" else "unsure"
+    song = by_hand or {"verdict": stored["language"] or "unsure", "confidence": "high"}
+    out = _decide(override, None, {"verdict": artist, "confidence": "high"}, song, bool(by_hand))
+    # a fact about the artist found earlier still holds when only the song is overridden
+    if not override and by_artist and stored["verified"]:
+        out["verified"] = True
+    if out["label"] == "unknown":
+        out["reason"] = "override"
+    return {k: out[k] for k in ("label", "verified", "reason", "language")}
+
+
+def label_songs(songs, stored=None):
     """Label songs as OPM.
 
-    Args: songs, iterable of (artist, track) pairs.
+    Args: songs, iterable of (artist, track) pairs; stored, optional {(artist, track):
+    {label, verified, reason, language}} already in the database. Those get only the override
+    files applied (no MusicBrainz or Groq) and their result has just those four keys.
     Returns {(artist, track): {label, verified, reason, artist_verdict, language, flag, mb}},
     where mb is the MusicBrainz evidence dict or None. Looks up uncached artists on
     MusicBrainz (>= 1 s each) and asks Groq for uncached artists and songs.
     Network and Groq failures give "unknown"; a corrupt cache raises json.JSONDecodeError, a bad song override ValueError.
     """
+    stored = stored or {}
     songs = list(dict.fromkeys(songs))
+    manual = _song_overrides()
+    out = {(a, t): _apply_overrides(stored[a, t], _override(a), manual.get((a.strip().lower(), t.strip().lower())))
+           for a, t in songs if (a, t) in stored}
+    songs = [s for s in songs if s not in stored]
     titles = {}
     for artist, track in songs:
         titles.setdefault(artist, []).append(track)
@@ -289,8 +321,6 @@ def label_songs(songs):
     artist_ai = _ask_groq("artists", {a: {"artist": a, "titles": t[:3]} for a, t in titles.items()})
     keys = {(a, t): f"{a}\t{t}" for a, t in songs}
     song_ai = _ask_groq("songs", {keys[a, t]: {"artist": a, "title": t} for a, t in songs})
-    manual = _song_overrides()
-    out = {}
     for a, t in songs:
         by_hand = manual.get((a.strip().lower(), t.strip().lower()))
         out[a, t] = {**_decide(_override(a), mb[a], artist_ai.get(a),

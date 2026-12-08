@@ -6,7 +6,7 @@ Three jobs:
   3. get_video_ids(): resolve ids for many songs using a JSON cache, so each song is searched once ever.
 
 Depends on: requests (REST calls, no Google client), src.config (YOUTUBE_API_KEY).
-Used by: daily (Stage 1.5). Cache file: data/cache/video_ids.json (moves to dim_track in Stage 2.3).
+Used by: daily (Stage 1.5). Cache file: data/cache/video_ids.json (daily seeds it from dim_track).
 """
 import json
 from pathlib import Path

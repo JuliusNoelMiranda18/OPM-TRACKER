@@ -1,7 +1,7 @@
 """Supabase Postgres access: validated, repeatable loads and the lookups the daily run needs.
 
 Depends on: psycopg, src.config (SUPABASE_DB_URL, never printed), src.checks; tables in sql/schema.sql.
-Used by: scripts/load_history; daily from Stage 2.4.
+Used by: scripts/load_history; daily.
 """
 from datetime import timedelta
 
@@ -17,6 +17,7 @@ ON CONFLICT (artist_name) DO UPDATE SET
     musicbrainz_id = COALESCE(excluded.musicbrainz_id, t.musicbrainz_id)
 """
 # label, reason and verified move together, and only when the incoming label is known
+# ('unknown' with reason 'override' is an owner override, so it does replace the stored label)
 TRACK_SQL = """
 INSERT INTO dim_track AS t (spotify_id, track_name, artist_key, youtube_video_id, first_seen,
                             language, opm_label, opm_reason, opm_verified)
@@ -27,9 +28,9 @@ ON CONFLICT (spotify_id) DO UPDATE SET
     youtube_video_id = COALESCE(excluded.youtube_video_id, t.youtube_video_id),
     first_seen       = LEAST(t.first_seen, excluded.first_seen),
     language         = COALESCE(NULLIF(excluded.language, 'unsure'), t.language, excluded.language),
-    opm_label        = CASE WHEN excluded.opm_label = 'unknown' THEN t.opm_label ELSE excluded.opm_label END,
-    opm_reason       = CASE WHEN excluded.opm_label = 'unknown' THEN t.opm_reason ELSE excluded.opm_reason END,
-    opm_verified     = CASE WHEN excluded.opm_label = 'unknown' THEN COALESCE(t.opm_verified, excluded.opm_verified)
+    opm_label        = CASE WHEN excluded.opm_label = 'unknown' AND excluded.opm_reason IS DISTINCT FROM 'override' THEN t.opm_label ELSE excluded.opm_label END,
+    opm_reason       = CASE WHEN excluded.opm_label = 'unknown' AND excluded.opm_reason IS DISTINCT FROM 'override' THEN t.opm_reason ELSE excluded.opm_reason END,
+    opm_verified     = CASE WHEN excluded.opm_label = 'unknown' AND excluded.opm_reason IS DISTINCT FROM 'override' THEN COALESCE(t.opm_verified, excluded.opm_verified)
                             ELSE excluded.opm_verified END
 """
 DATE_SQL = """
@@ -131,6 +132,16 @@ def _write(conn, rows, artists):
               for r in rows if any(r.get(c) is not None for c in ("views", "likes", "comments"))]
     if videos:
         cur.executemany(VIDEO_SQL, videos)
+
+
+def record_failure(conn, message):
+    """Record a daily run that failed before load() as a 'failed' pipeline_runs row.
+
+    Args: conn; message, text that must already be free of secrets. Returns nothing.
+    Always inserts a new row (an event log, like load). Raises psycopg.Error.
+    """
+    conn.execute("INSERT INTO pipeline_runs (job, status, finished_at, error_message) "
+                 "VALUES ('daily', 'failed', now(), %s)", (message[:1000],))
 
 
 def load(conn, rows, source, artists):
