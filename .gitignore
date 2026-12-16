@@ -23,3 +23,6 @@ __pycache__/
 data/raw/
 data/cache/
 data/staging/
+
+# Tableau Hyper API log
+hyperd.log

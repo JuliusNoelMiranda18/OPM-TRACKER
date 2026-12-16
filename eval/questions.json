@@ -1,0 +1,122 @@
+[
+ {
+  "id": "q01",
+  "week_start": "2026-11-30",
+  "question": "Which listed breakout climbed the most ranks in 7 days?",
+  "kind": "name",
+  "expected_sql": "SELECT track FROM top ORDER BY rank_change_7d DESC NULLS LAST LIMIT 1",
+  "metric": null
+ },
+ {
+  "id": "q02",
+  "week_start": "2026-11-30",
+  "question": "Which listed breakout has the highest growth_z?",
+  "kind": "name",
+  "expected_sql": "SELECT track FROM top ORDER BY growth_z DESC NULLS LAST LIMIT 1",
+  "metric": null
+ },
+ {
+  "id": "q03",
+  "week_start": "2026-11-30",
+  "question": "Which listed breakout has the best (lowest) chart rank?",
+  "kind": "name",
+  "expected_sql": "SELECT track FROM top ORDER BY rank LIMIT 1",
+  "metric": null
+ },
+ {
+  "id": "q04",
+  "week_start": "2026-11-30",
+  "question": "Which listed breakout has the most daily streams?",
+  "kind": "name",
+  "expected_sql": "SELECT track FROM top ORDER BY streams DESC LIMIT 1",
+  "metric": null
+ },
+ {
+  "id": "q05",
+  "week_start": "2026-11-30",
+  "question": "Which verified OPM breakout has the best chart rank?",
+  "kind": "name",
+  "expected_sql": "SELECT track FROM top WHERE verified ORDER BY rank LIMIT 1",
+  "metric": null
+ },
+ {
+  "id": "q06",
+  "week_start": "2026-11-30",
+  "question": "Who is the artist of the listed breakout with the largest stream_growth_7d?",
+  "kind": "name",
+  "expected_sql": "SELECT artist FROM top ORDER BY growth DESC NULLS LAST LIMIT 1",
+  "metric": null
+ },
+ {
+  "id": "q07",
+  "week_start": "2026-11-30",
+  "question": "What was the verified OPM share of chart streams on the judged date, in percent?",
+  "kind": "number",
+  "expected_sql": "SELECT round((verified_opm_share * 100)::numeric, 1) FROM v_opm_share WHERE date = (SELECT max(judged_date) FROM breakouts WHERE week_start = %(w)s)",
+  "metric": "verified_opm_share"
+ },
+ {
+  "id": "q08",
+  "week_start": "2026-11-30",
+  "question": "What were the total chart streams on the judged date?",
+  "kind": "number",
+  "expected_sql": "SELECT total_streams FROM v_opm_share WHERE date = (SELECT max(judged_date) FROM breakouts WHERE week_start = %(w)s)",
+  "metric": "total_streams"
+ },
+ {
+  "id": "q09",
+  "week_start": "2026-11-30",
+  "question": "How many breakouts are listed in total (trending plus verified_opm)?",
+  "kind": "number",
+  "expected_sql": "SELECT count(*) FROM top",
+  "metric": null
+ },
+ {
+  "id": "q10",
+  "week_start": "2026-11-30",
+  "question": "How many of the listed breakouts are verified OPM?",
+  "kind": "number",
+  "expected_sql": "SELECT count(*) FROM top WHERE verified",
+  "metric": null
+ },
+ {
+  "id": "q11",
+  "week_start": "2026-11-30",
+  "question": "What chart rank is Tahanan on the judged date?",
+  "kind": "number",
+  "expected_sql": "SELECT rank FROM top WHERE track = 'Tahanan'",
+  "metric": "rank"
+ },
+ {
+  "id": "q12",
+  "week_start": "2026-11-30",
+  "question": "By how many ranks did Hong Kong climb in 7 days?",
+  "kind": "number",
+  "expected_sql": "SELECT rank_change_7d FROM top WHERE track = 'Hong Kong'",
+  "metric": "rank_change_7d"
+ },
+ {
+  "id": "q13",
+  "week_start": "2026-11-30",
+  "question": "How many daily streams did Yakap 2018 have on the judged date?",
+  "kind": "number",
+  "expected_sql": "SELECT streams FROM top WHERE track = 'Yakap 2018'",
+  "metric": "streams"
+ },
+ {
+  "id": "q14",
+  "week_start": "2026-11-30",
+  "question": "What is the growth_z of the song 13?",
+  "kind": "number",
+  "expected_sql": "SELECT growth_z FROM top WHERE track = '13'",
+  "metric": "growth_z"
+ },
+ {
+  "id": "q15",
+  "week_start": "2026-11-30",
+  "question": "What is the stream_growth_7d (percent) of Merry Christmas, Please Don't Call?",
+  "kind": "number",
+  "expected_sql": "SELECT growth FROM top WHERE track = 'Merry Christmas, Please Don''t Call'",
+  "metric": "stream_growth_7d"
+ }
+]
