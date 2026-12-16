@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OPM Breakout Tracker: Data Studio page mockups (v2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#FAFAF8;--ink:#16181B;--sec:#62666B;--line:#E3E3DF;--lg:#C9CAC6;--acc:#C8341F;--head:#F0F0EC}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9E9E6;font-family:Roboto,Arial,sans-serif;color:var(--ink);padding:32px 0 64px}
+.note{width:1280px;margin:0 auto 28px;font-size:13px;color:#4a4d52;line-height:1.5}
+.cap{width:1280px;margin:0 auto 8px;font-size:12px;color:#55585c}
+/* Data Studio viewer chrome */
+.viewer{width:1280px;margin:0 auto 56px;background:#fff;border:1px solid #D6D6D2}
+.bar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #E6E6E2;font-size:15px}
+.bar span{font-size:12px;color:var(--sec)}
+.tabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid #E6E6E2;background:#fff}
+.tabs a{font-size:13px;color:var(--sec);padding:12px 14px 10px;border-bottom:2px solid transparent}
+.tabs a.on{color:var(--ink);border-color:var(--ink);font-weight:500}
+.page{background:var(--canvas);padding:36px 40px 28px}
+/* page header */
+.head{display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-size:34px;font-weight:500;letter-spacing:-.01em}
+.q{font-size:15px;color:var(--sec);margin-top:6px}
+.ctl{display:flex;gap:10px;align-items:center}
+.dd{border:1px solid #CFCFCA;background:#fff;font-size:12px;padding:7px 10px;min-width:170px;display:flex;justify-content:space-between;gap:12px}
+.dd i{font-style:normal;color:var(--sec)}
+.asof{font-size:12px;color:var(--sec);text-align:right;margin-top:8px}
+/* scorecards: no boxes, divided by hairlines */
+.kpis{display:flex;margin-top:32px}
+.kpi{flex:1;padding:0 28px;border-left:1px solid var(--line)}
+.kpi:first-child{padding-left:0;border-left:0}
+.kpi .l{font-size:13px;color:var(--sec)}
+.kpi .n{font-size:34px;font-weight:500;margin-top:6px;letter-spacing:-.01em}
+.kpi.h .n{font-size:52px;color:var(--acc);line-height:1}
+.kpi .c{font-size:12px;color:var(--sec);margin-top:6px}
+/* sections */
+.sec{margin-top:44px;padding-top:10px;border-top:1px solid var(--line)}
+.st{font-size:15px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.st small{font-size:11px;color:var(--sec);font-weight:400}
+.row{display:grid;gap:40px}
+.r2{grid-template-columns:7fr 5fr}
+.r2b{grid-template-columns:1fr 1fr}
+/* Data Studio style table */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--head);font-weight:500;text-align:left;padding:8px 10px;color:var(--ink)}
+td{padding:7px 10px;border-bottom:1px solid #ECECE8;white-space:nowrap}
+.r{text-align:right}
+.acc{color:var(--acc)}
+.mut{color:var(--sec)}
+.pg{display:flex;justify-content:flex-end;gap:14px;font-size:11px;color:var(--sec);padding:8px 10px}
+.tb{display:inline-block;height:9px;background:var(--acc);vertical-align:middle;margin-left:8px}
+.sk{display:inline-block;height:9px;background:#E6E6E2;border-radius:2px}
+/* hbar */
+.hb{display:grid;grid-template-columns:190px 1fr 40px;gap:10px;align-items:center;font-size:12px;margin-bottom:8px}
+.hb .t{height:12px}
+.hb .v{text-align:right}
+.lg{font-size:11px;color:var(--sec);display:flex;gap:16px;margin-bottom:8px}
+.lg b{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.foot{margin-top:36px;font-size:11px;color:var(--sec);line-height:1.6;border-top:1px solid var(--line);padding-top:10px}
+svg text{font-family:Roboto,Arial,sans-serif;font-size:11px;fill:#62666B}
+.layout{font-size:12px;color:var(--sec);margin-top:10px}
+</style>
+</head>
+<body>
+
+<p class="note">Mockups of the five Data Studio pages, version 2. Every element is a standard Data Studio component (scorecard, table, time series, stacked area, column, bar, scatter, text, line, drop-down). Values come from the Dec 12 report screenshots. Where a screenshot doesn't show a value, a grey outline stands in for it. Grey shading in the top bar and tabs is Data Studio's own viewer, not part of the design.</p>
+
+<!-- ================= PAGE 1 ================= -->
+<p class="cap">Page 1 of 5: Trending</p>
+<div class="viewer">
+  <div class="bar">PH Trending · OPM Breakout Tracker <span>Data Studio · View mode</span></div>
+  <div class="tabs"><a class="on">Trending</a><a>Verified OPM</a><a>Breakouts</a><a>Artists</a><a>Pipeline</a></div>
+  <div class="page">
+    <div class="head">
+      <div><h1>PH Trending</h1><p class="q">What is the Philippines streaming right now?</p></div>
+      <div><div class="ctl"><div class="dd">Dec 8, 2026 to Dec 12, 2026 <i>▾</i></div></div><p class="asof">Chart date: Dec 12, 2026</p></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi h"><p class="l">Verified OPM share of streams, at least</p><p class="n">65.25%</p><p class="c">Unverified songs count as not OPM</p></div>
+      <div class="kpi"><p class="l">Total streams, top 200</p><p class="n">47.5M</p><p class="c">47,547,580 on Dec 12</p></div>
+      <div class="kpi"><p class="l">Verified OPM songs in the top 200</p><p class="n">124</p><p class="c">of 200 chart entries</p></div>
+      <div class="kpi"><p class="l">Breakouts flagged this week</p><p class="n">23</p><p class="c">See Breakouts</p></div>
+    </div>
+
+    <div class="sec">
+      <p class="st">Daily streams, verified OPM vs everything else <small>Stacked area, axis from 0. Totals approximate, read from the current line chart.</small></p>
+      <div class="lg"><span><b style="background:#C8341F"></b>Verified OPM</span><span><b style="background:#C9CAC6"></b>Other</span></div>
+      <svg width="1200" height="250" viewBox="0 0 1200 250">
+        <g stroke="#E3E3DF"><line x1="50" y1="30" x2="1150" y2="30"/><line x1="50" y1="130" x2="1150" y2="130"/></g>
+        <line x1="50" y1="230" x2="1150" y2="230" stroke="#C9CAC6"/>
+        <text x="10" y="34">50M</text><text x="10" y="134">25M</text><text x="34" y="234">0</text>
+        <path d="M60,38 L330,39.6 L600,39.6 L870,39.6 L1140,40 L1140,105.9 L870,105 L600,106.4 L330,107 L60,105Z" fill="#C9CAC6"/>
+        <path d="M60,105 L330,107 L600,106.4 L870,105 L1140,105.9 L1140,230 L60,230Z" fill="#C8341F"/>
+        <text x="60" y="246">Dec 8</text><text x="315" y="246">Dec 9</text><text x="582" y="246">Dec 10</text><text x="852" y="246">Dec 11</text><text x="1112" y="246">Dec 12</text>
+        <text x="1000" y="180" style="fill:#fff;font-size:13px">31.0M verified OPM</text>
+        <text x="1000" y="78" style="fill:#16181B;font-size:13px">16.5M other</text>
+      </svg>
+    </div>
+
+    <div class="sec row r2" style="border-top:0;padding-top:0">
+      <div>
+        <p class="st" style="border-top:1px solid #E3E3DF;padding-top:10px">Top 10 on Dec 12</p>
+        <table>
+          <tr><th style="width:52px">Rank</th><th>Track</th><th>Artist</th><th>OPM status</th><th class="r">7-day move</th><th class="r">7-day growth</th><th class="r">Streams</th></tr>
+          <tr><td>1</td><td>Alice</td><td>GDEE</td><td class="mut">Labelled OPM</td><td class="r">+1</td><td class="r">+40.8%</td><td class="r">1,468,391</td></tr>
+          <tr><td>2</td><td>ako ang bagyo</td><td>SHEAN</td><td class="mut">Labelled OPM</td><td class="r mut">−1</td><td class="r mut">−7.1%</td><td class="r">1,224,915</td></tr>
+          <tr><td>3</td><td>Na Para Bang</td><td>Mariah Deborah</td><td class="mut">Labelled OPM</td><td class="r mut">0</td><td class="r mut">−4.2%</td><td class="r">833,647</td></tr>
+          <tr><td>4</td><td>Baby 123</td><td>RAPROJECT SIX</td><td class="mut">Labelled OPM</td><td class="r">+3</td><td class="r">+11.3%</td><td class="r">742,777</td></tr>
+          <tr><td>5</td><td>Totoong tayo</td><td>Jin DC</td><td class="mut">Labelled OPM</td><td class="r mut">−1</td><td class="r mut">−3.8%</td><td class="r">723,770</td></tr>
+          <tr><td>6</td><td>Summer Crush</td><td>HELLMERRY</td><td class="mut">Labelled OPM</td><td class="r mut">0</td><td class="r mut">−1.4%</td><td class="r">682,079</td></tr>
+          <tr><td>7</td><td class="acc">Libu-Libong Buwan (Uuwian)</td><td>Kyle Raphael</td><td class="acc">Verified OPM</td><td class="r">+7</td><td class="r">+27.3%</td><td class="r">664,774</td></tr>
+          <tr><td>8</td><td>Mahal Magmahal</td><td>Esremborak</td><td class="mut">Labelled OPM</td><td class="r mut">−3</td><td class="r mut">−12.8%</td><td class="r">627,866</td></tr>
+          <tr><td>9</td><td>Yakap 2018</td><td>Panty Droppaz League</td><td class="mut">Labelled OPM</td><td class="r">+3</td><td class="r">+2.6%</td><td class="r">556,371</td></tr>
+          <tr><td>10</td><td>Kalapastangan</td><td>fitterkarma</td><td class="mut">Labelled OPM</td><td class="r mut">0</td><td class="r mut">−1.5%</td><td class="r">538,366</td></tr>
+        </table>
+        <p class="pg"><span>1 to 10 of 200</span><span>‹</span><span>›</span></p>
+        <p class="layout">In the report this column reads Verified OPM or Other. The screenshots confirm verification only for row 7 (OPM rank 5 on page 2), so the other rows show their stored label.</p>
+      </div>
+      <div>
+        <p class="st" style="border-top:1px solid #E3E3DF;padding-top:10px">Biggest climbs this week, in ranks</p>
+        <div class="lg"><span><b style="background:#C8341F"></b>Verified OPM artist</span><span><b style="background:#16181B"></b>Other or not confirmed</span></div>
+        <div class="hb"><span>Merry Christmas, i miss you</span><span class="t" style="width:100%;background:#16181B"></span><span class="v">52</span></div>
+        <div class="hb"><span>deja vu</span><span class="t" style="width:100%;background:#16181B"></span><span class="v">52</span></div>
+        <div class="hb"><span>Merry Christmas, Please Don't Call</span><span class="t" style="width:96%;background:#16181B"></span><span class="v">50</span></div>
+        <div class="hb"><span>Hong Kong</span><span class="t" style="width:81%;background:#16181B"></span><span class="v">42</span></div>
+        <div class="hb"><span>Die On This Hill</span><span class="t" style="width:69%;background:#16181B"></span><span class="v">36</span></div>
+        <div class="hb"><span>drop dead</span><span class="t" style="width:67%;background:#16181B"></span><span class="v">35</span></div>
+        <div class="hb"><span>Co-Pilot</span><span class="t" style="width:65%;background:#C8341F"></span><span class="v">34</span></div>
+        <div class="hb"><span>Hirap Kalimutan</span><span class="t" style="width:65%;background:#16181B"></span><span class="v">34</span></div>
+        <p class="layout">Values from the Breakouts table. In the report: v_overview_daily, latest day, top 10 by 7-day move.</p>
+      </div>
+    </div>
+
+    <p class="foot">Source: Spotify Philippines daily chart via kworb, about 2 days late. Verified OPM means a Filipino artist or Tagalog lyrics, confirmed by hand. The OPM share is a minimum. Backfilled days (Dec 6 and 7) are left out.</p>
+  </div>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<p class="cap">Page 2 of 5: Verified OPM</p>
+<div class="viewer">
+  <div class="bar">PH Trending · OPM Breakout Tracker <span>Data Studio · View mode</span></div>
+  <div class="tabs"><a>Trending</a><a class="on">Verified OPM</a><a>Breakouts</a><a>Artists</a><a>Pipeline</a></div>
+  <div class="page">
+    <div class="head">
+      <div><h1>Verified OPM</h1><p class="q">Which Filipino songs are winning on the latest chart day?</p></div>
+      <div><div class="ctl"><div class="dd">Dec 8, 2026 to Dec 12, 2026 <i>▾</i></div></div><p class="asof">Chart date: Dec 12, 2026</p></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi h"><p class="l">Share of PH chart streams, at least</p><p class="n">65.25%</p><p class="c">Dec 12</p></div>
+      <div class="kpi"><p class="l">Verified songs on the chart</p><p class="n">124</p><p class="c">of 200</p></div>
+      <div class="kpi"><p class="l">Verified OPM streams, latest day</p><p class="n">31.0M</p><p class="c">31.25M on Dec 11</p></div>
+    </div>
+
+    <div class="sec">
+      <p class="st">Verified OPM streams per day <small>Column chart, axis from 0</small></p>
+      <svg width="1200" height="230" viewBox="0 0 1200 230">
+        <g stroke="#E3E3DF"><line x1="50" y1="30" x2="1150" y2="30"/><line x1="50" y1="120" x2="1150" y2="120"/></g>
+        <line x1="50" y1="210" x2="1150" y2="210" stroke="#C9CAC6"/>
+        <text x="10" y="34">40M</text><text x="10" y="124">20M</text><text x="34" y="214">0</text>
+        <g fill="#C8341F">
+          <rect x="110" y="69.4" width="120" height="140.6"/><rect x="330" y="71.5" width="120" height="138.5"/><rect x="550" y="71" width="120" height="139"/><rect x="770" y="69.4" width="120" height="140.6"/><rect x="990" y="70.4" width="120" height="139.6"/>
+        </g>
+        <g style="font-size:12px"><text x="146" y="62" style="fill:#16181B">31.24M</text><text x="366" y="64" style="fill:#16181B">30.78M</text><text x="586" y="64" style="fill:#16181B">30.89M</text><text x="806" y="62" style="fill:#16181B">31.25M</text><text x="1026" y="63" style="fill:#16181B">31.03M</text></g>
+        <text x="150" y="226">Dec 8</text><text x="370" y="226">Dec 9</text><text x="588" y="226">Dec 10</text><text x="808" y="226">Dec 11</text><text x="1028" y="226">Dec 12</text>
+      </svg>
+      <p class="layout">Same data as today's line chart, whose 29.4M to 31.4M axis made a 1.5% change look like a fall.</p>
+    </div>
+
+    <div class="sec row r2" style="border-top:0;padding-top:0">
+      <div>
+        <p class="st" style="border-top:1px solid #E3E3DF;padding-top:10px">Verified OPM chart, Dec 12</p>
+        <table>
+          <tr><th style="width:70px">OPM rank</th><th>Track</th><th>Artist</th><th class="r">PH rank</th><th class="r">Streams</th><th style="width:190px">7-day growth</th></tr>
+          <tr><td class="mut">1 to 4</td><td><span class="sk" style="width:110px"></span></td><td><span class="sk" style="width:80px"></span></td><td class="r"><span class="sk" style="width:20px"></span></td><td class="r"><span class="sk" style="width:60px"></span></td><td><span class="sk" style="width:60px"></span></td></tr>
+          <tr><td>5</td><td>Libu-Libong Buwan (Uuwian)</td><td>Kyle Raphael</td><td class="r">7</td><td class="r">664,774</td><td>27.0%<span class="tb" style="width:27px"></span></td></tr>
+          <tr><td>15</td><td>Margarita</td><td>GHR</td><td class="r">20</td><td class="r">400,435</td><td>26.0%<span class="tb" style="width:26px"></span></td></tr>
+          <tr><td>20</td><td>Alam Ko Na</td><td>DENŸ</td><td class="r">26</td><td class="r">352,621</td><td>15.0%<span class="tb" style="width:15px"></span></td></tr>
+          <tr><td>21</td><td>1990</td><td>Uncle Dags</td><td class="r">27</td><td class="r">352,333</td><td>22.0%<span class="tb" style="width:22px"></span></td></tr>
+          <tr><td>23</td><td>ULTI AGAD</td><td>Grizzy Bub</td><td class="r">29</td><td class="r">330,513</td><td>99.0%<span class="tb" style="width:99px"></span></td></tr>
+          <tr><td>29</td><td>Tenchu</td><td>Esremborak</td><td class="r">39</td><td class="r">284,808</td><td>23.0%<span class="tb" style="width:23px"></span></td></tr>
+          <tr><td>41</td><td>Palaisipan</td><td>Loonie</td><td class="r">56</td><td class="r">231,729</td><td>78.0%<span class="tb" style="width:78px"></span></td></tr>
+          <tr><td>48</td><td>Mahika</td><td>Adie</td><td class="r">69</td><td class="r">212,940</td><td>19.0%<span class="tb" style="width:19px"></span></td></tr>
+          <tr><td>49</td><td>Tibok</td><td>Earl Agustin</td><td class="r">70</td><td class="r">211,541</td><td>26.0%<span class="tb" style="width:26px"></span></td></tr>
+        </table>
+        <p class="pg"><span>1 to 10 of 124</span><span>‹</span><span>›</span></p>
+        <p class="layout">OPM ranks 1 to 4 and 6 to 14 aren't visible in the screenshots, so they're outlined. Growth is rounded the way today's table shows it.</p>
+      </div>
+      <div>
+        <p class="st" style="border-top:1px solid #E3E3DF;padding-top:10px">Fastest growing verified songs, 7 days</p>
+        <div class="hb"><span>ULTI AGAD</span><span class="t" style="width:100%;background:#C8341F"></span><span class="v">99%</span></div>
+        <div class="hb"><span>Palaisipan</span><span class="t" style="width:79%;background:#C8341F"></span><span class="v">78%</span></div>
+        <div class="hb"><span>Libu-Libong Buwan (Uuwian)</span><span class="t" style="width:27%;background:#C8341F"></span><span class="v">27%</span></div>
+        <div class="hb"><span>Kalimutan Ka</span><span class="t" style="width:27%;background:#C8341F"></span><span class="v">27%</span></div>
+        <div class="hb"><span>Tibok</span><span class="t" style="width:26%;background:#C8341F"></span><span class="v">26%</span></div>
+        <div class="hb"><span>Ikot</span><span class="t" style="width:26%;background:#C8341F"></span><span class="v">26%</span></div>
+        <div class="hb"><span>Margarita</span><span class="t" style="width:26%;background:#C8341F"></span><span class="v">26%</span></div>
+        <div class="hb"><span>PWEDE BANG?</span><span class="t" style="width:26%;background:#C8341F"></span><span class="v">26%</span></div>
+      </div>
+    </div>
+
+    <p class="foot">Verified OPM means a Filipino artist or Tagalog lyrics, confirmed by hand. A model's answer alone never verifies a song. Backfilled days are left out.</p>
+  </div>
+</div>
+
+<!-- ================= PAGE 3 ================= -->
+<p class="cap">Page 3 of 5: Breakouts</p>
+<div class="viewer">
+  <div class="bar">PH Trending · OPM Breakout Tracker <span>Data Studio · View mode</span></div>
+  <div class="tabs"><a>Trending</a><a>Verified OPM</a><a class="on">Breakouts</a><a>Artists</a><a>Pipeline</a></div>
+  <div class="page">
+    <div class="head">
+      <div><h1>Breakouts</h1><p class="q">Which songs are taking off this week?</p></div>
+      <div><div class="ctl"><div class="dd">Week of Dec 7, 2026 <i>▾</i></div></div><p class="asof">Rank and streams as of the day the song was judged</p></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi h" style="flex:0 0 300px"><p class="l">Songs flagged this week</p><p class="n">23</p><p class="c">Out of the top 200</p></div>
+      <div class="kpi" style="flex:1"><p class="l">Flag accuracy: still on the chart 14 days later</p><p class="n mut" style="font-size:20px;margin-top:14px;font-weight:400">First result about Dec 22, when the first check date's chart arrives.</p></div>
+    </div>
+
+    <div class="sec row r2b" style="border-top:0;padding-top:0">
+      <div>
+        <p class="st" style="border-top:1px solid #E3E3DF;padding-top:10px">Each flagged song against the two flag rules <small>Scatter with 2 reference lines</small></p>
+        <div class="lg"><span><b style="background:#C8341F;border-radius:50%"></b>Verified OPM artist</span><span><b style="background:#16181B;border-radius:50%"></b>Other or not confirmed</span></div>
+        <svg width="580" height="320" viewBox="0 0 640 320">
+          <g stroke="#E3E3DF"><line x1="60" y1="30" x2="620" y2="30"/><line x1="60" y1="210" x2="620" y2="210"/></g>
+          <line x1="60" y1="300" x2="620" y2="300" stroke="#C9CAC6"/><line x1="60" y1="20" x2="60" y2="300" stroke="#C9CAC6"/>
+          <line x1="247" y1="20" x2="247" y2="300" stroke="#62666B" stroke-dasharray="4 4"/>
+          <line x1="60" y1="120" x2="620" y2="120" stroke="#62666B" stroke-dasharray="4 4"/>
+          <text x="252" y="292">Climb rule: 20 ranks</text><text x="520" y="114">Spike rule: 2σ</text>
+          <text x="40" y="34">3σ</text><text x="40" y="124">2σ</text><text x="40" y="214">1σ</text><text x="44" y="304">0</text>
+          <text x="60" y="316">0</text><text x="240" y="316">20</text><text x="427" y="316">40</text><text x="560" y="316">7-day move →</text>
+          <g fill="#16181B">
+            <circle cx="97" cy="77" r="5"/><circle cx="312" cy="89" r="5"/><circle cx="303" cy="98" r="5"/><circle cx="209" cy="113" r="5"/>
+            <circle cx="349" cy="130" r="5"/><circle cx="527" cy="142" r="5"/><circle cx="247" cy="148" r="5"/><circle cx="387" cy="150" r="5"/><circle cx="368" cy="154" r="5"/>
+            <circle cx="377" cy="171" r="5"/><circle cx="545" cy="175" r="5"/><circle cx="359" cy="189" r="5"/><circle cx="368" cy="232" r="5"/><circle cx="331" cy="247" r="5"/>
+          </g>
+          <g fill="#C8341F"><circle cx="340" cy="126" r="6"/><circle cx="349" cy="163" r="6"/><circle cx="377" cy="241" r="6"/><circle cx="331" cy="259" r="6"/></g>
+          <text x="105" y="74" style="fill:#16181B">13, LANY</text>
+          <text x="519" y="139" text-anchor="end" style="fill:#16181B">Merry Christmas, Please Don't Call</text>
+          <text x="332" y="140" text-anchor="end" style="fill:#C8341F">Kundiman</text>
+          <text x="384" y="259" style="fill:#C8341F">PWEDE BANG?</text>
+        </svg>
+        <p class="layout">18 of 23 songs plotted; 5 have no σ yet (not enough history). The 4 verified dots are songs by artists confirmed on the Verified OPM page.</p>
+      </div>
+      <div>
+        <p class="st" style="border-top:1px solid #E3E3DF;padding-top:10px">Flagged songs</p>
+        <table>
+          <tr><th>Track</th><th>Artist</th><th>Why flagged</th><th class="r">Rank</th><th class="r">Move</th><th class="r">Spike (σ)</th></tr>
+          <tr><td>13</td><td>LANY</td><td>Stream spike</td><td class="r">80</td><td class="r">+4</td><td class="r">2.48</td></tr>
+          <tr><td>Super Far</td><td>LANY</td><td>Stream spike</td><td class="r">152</td><td class="r">+27</td><td class="r">2.34</td></tr>
+          <tr><td>you!</td><td>LANY</td><td>Stream spike</td><td class="r">154</td><td class="r">+26</td><td class="r">2.24</td></tr>
+          <tr><td>Lego House</td><td>Ed Sheeran</td><td>Stream spike</td><td class="r">94</td><td class="r">+16</td><td class="r">2.08</td></tr>
+          <tr><td class="acc">Kundiman</td><td>Silent Sanctuary</td><td>Rank climb</td><td class="r">143</td><td class="r">+30</td><td class="r">1.93</td></tr>
+          <tr><td>hate that i made you love me</td><td>Ariana Grande</td><td>Rank climb</td><td class="r">127</td><td class="r">+31</td><td class="r">1.89</td></tr>
+          <tr><td>Merry Christmas, Please Don't Call</td><td>Bleachers</td><td>Rank climb</td><td class="r">56</td><td class="r">+50</td><td class="r">1.76</td></tr>
+          <tr><td>Who Knows</td><td>Daniel Caesar</td><td>Rank climb</td><td class="r">68</td><td class="r">+20</td><td class="r">1.69</td></tr>
+          <tr><td>drop dead</td><td>Olivia Rodrigo</td><td>Rank climb</td><td class="r">120</td><td class="r">+35</td><td class="r">1.67</td></tr>
+          <tr><td>Tahanan</td><td>El Manu</td><td>Rank climb</td><td class="r">81</td><td class="r">+33</td><td class="r">1.62</td></tr>
+        </table>
+        <p class="pg"><span>1 to 10 of 23</span><span>‹</span><span>›</span></p>
+      </div>
+    </div>
+
+    <p class="foot">A song is flagged when its 7-day stream growth is more than 2σ above its own 28-day average, or it climbs 20 or more ranks in 7 days. Rising YouTube views are also required once 8 days of view data exist; this week that check wasn't applied yet.</p>
+  </div>
+</div>
+
+<!-- ================= PAGE 4 ================= -->
+<p class="cap">Page 4 of 5: Artists (layout only: the screenshots show no single artist's history, so charts are outlined)</p>
+<div class="viewer">
+  <div class="bar">PH Trending · OPM Breakout Tracker <span>Data Studio · View mode</span></div>
+  <div class="tabs"><a>Trending</a><a>Verified OPM</a><a>Breakouts</a><a class="on">Artists</a><a>Pipeline</a></div>
+  <div class="page">
+    <div class="head">
+      <div><h1>Artists</h1><p class="q">How is one artist doing over time?</p></div>
+      <div><div class="ctl"><div class="dd" style="min-width:260px">Artist: Hev Abi <i>▾</i></div><div class="dd">Dec 8, 2026 to Dec 12, 2026 <i>▾</i></div></div><p class="asof">One artist at a time. Type to search.</p></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi h"><p class="l">Best rank in range</p><p class="n"><span class="sk" style="width:90px;height:40px"></span></p></div>
+      <div class="kpi"><p class="l">Songs charted</p><p class="n"><span class="sk" style="width:40px;height:28px"></span></p></div>
+      <div class="kpi"><p class="l">Days on the chart</p><p class="n"><span class="sk" style="width:40px;height:28px"></span></p></div>
+    </div>
+
+    <div class="sec row r2b" style="border-top:0;padding-top:0">
+      <div>
+        <p class="st" style="border-top:1px solid #E3E3DF;padding-top:10px">Daily streams per song <small>Time series, one line per song</small></p>
+        <svg width="580" height="200" viewBox="0 0 580 200">
+          <g stroke="#E3E3DF"><line x1="40" y1="30" x2="570" y2="30"/><line x1="40" y1="105" x2="570" y2="105"/></g>
+          <line x1="40" y1="180" x2="570" y2="180" stroke="#C9CAC6"/>
+          <path d="M40,120 L170,110 L300,95 L430,80 L560,70" fill="none" stroke="#D6D6D2" stroke-width="2.5"/>
+          <path d="M40,150 L170,148 L300,140 L430,138 L560,132" fill="none" stroke="#D6D6D2" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <text x="40" y="196">Dec 8</text><text x="530" y="196">Dec 12</text>
+        </svg>
+      </div>
+      <div>
+        <p class="st" style="border-top:1px solid #E3E3DF;padding-top:10px">Chart rank per song <small>Reverse Y-axis on: #1 at the top</small></p>
+        <svg width="580" height="200" viewBox="0 0 580 200">
+          <g stroke="#E3E3DF"><line x1="40" y1="30" x2="570" y2="30"/><line x1="40" y1="105" x2="570" y2="105"/></g>
+          <line x1="40" y1="180" x2="570" y2="180" stroke="#C9CAC6"/>
+          <text x="10" y="34">#1</text><text x="2" y="184">#200</text>
+          <path d="M40,130 L170,118 L300,100 L430,90 L560,85" fill="none" stroke="#D6D6D2" stroke-width="2.5"/>
+          <path d="M40,165 L170,160 L300,152 L430,150 L560,148" fill="none" stroke="#D6D6D2" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <text x="40" y="196">Dec 8</text><text x="530" y="196">Dec 12</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="st">Songs by this artist</p>
+      <table>
+        <tr><th>Track</th><th>OPM status</th><th class="r">Days charted</th><th class="r">Best rank</th><th class="r">Average daily streams</th></tr>
+        <tr><td>PWEDE BANG?</td><td class="acc">Verified OPM</td><td class="r"><span class="sk" style="width:24px"></span></td><td class="r"><span class="sk" style="width:24px"></span></td><td class="r"><span class="sk" style="width:70px"></span></td></tr>
+        <tr><td>Walang Makapa</td><td class="acc">Verified OPM</td><td class="r"><span class="sk" style="width:24px"></span></td><td class="r"><span class="sk" style="width:24px"></span></td><td class="r"><span class="sk" style="width:70px"></span></td></tr>
+      </table>
+      <p class="layout">Replaces today's "Record Count" column and the streams column that was an unlabelled average.</p>
+    </div>
+
+    <p class="foot">Backfilled days are left out of the trends. Artist is the credited artist as stored for each track.</p>
+  </div>
+</div>
+
+<!-- ================= PAGE 5 ================= -->
+<p class="cap">Page 5 of 5: Pipeline</p>
+<div class="viewer">
+  <div class="bar">PH Trending · OPM Breakout Tracker <span>Data Studio · View mode</span></div>
+  <div class="tabs"><a>Trending</a><a>Verified OPM</a><a>Breakouts</a><a>Artists</a><a class="on">Pipeline</a></div>
+  <div class="page">
+    <div class="head">
+      <div><h1>Pipeline</h1><p class="q">Can today's numbers be trusted?</p></div>
+      <div><div class="ctl"><div class="dd">All jobs <i>▾</i></div></div><p class="asof">Runs daily on GitHub Actions</p></div>
+    </div>
+
+    <div class="sec" style="border-top:0;margin-top:28px;padding-top:0">
+      <p class="st">Latest run</p>
+      <table style="font-size:16px">
+        <tr><th>Run date</th><th>Job</th><th>Status</th><th class="r">Rows loaded</th><th class="r">Issues</th><th>Checks found</th></tr>
+        <tr><td>Dec 14, 2026</td><td>daily</td><td style="font-weight:500">Success</td><td class="r">200</td><td class="r">1</td><td>info: missing_youtube, kept</td></tr>
+      </table>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><p class="l">Runs since Dec 8</p><p class="n">16</p></div>
+      <div class="kpi"><p class="l">Successful runs</p><p class="n">93.8%</p><p class="c">15 of 16</p></div>
+      <div class="kpi"><p class="l">Last failed run</p><p class="n">Dec 8</p><p class="c">Every run since has succeeded</p></div>
+    </div>
+
+    <div class="sec">
+      <p class="st">Runs per day <small>Stacked column by status</small></p>
+      <div class="lg"><span><b style="background:#16181B"></b>Success</span><span><b style="background:#C8341F"></b>Failed</span></div>
+      <svg width="1200" height="190" viewBox="0 0 1200 190">
+        <g stroke="#E3E3DF"><line x1="50" y1="20" x2="1150" y2="20"/><line x1="50" y1="95" x2="1150" y2="95"/></g>
+        <line x1="50" y1="170" x2="1150" y2="170" stroke="#C9CAC6"/>
+        <text x="20" y="24">10</text><text x="26" y="99">5</text><text x="34" y="174">0</text>
+        <rect x="100" y="35" width="90" height="135" fill="#16181B"/><rect x="100" y="20" width="90" height="15" fill="#C8341F"/>
+        <g fill="#16181B"><rect x="260" y="155" width="90" height="15"/><rect x="420" y="155" width="90" height="15"/><rect x="580" y="155" width="90" height="15"/><rect x="740" y="155" width="90" height="15"/><rect x="900" y="155" width="90" height="15"/><rect x="1060" y="155" width="90" height="15"/></g>
+        <text x="200" y="40" style="fill:#16181B">9 success, 1 failed (setup day)</text>
+        <text x="125" y="186">Dec 8</text><text x="287" y="186">Dec 9</text><text x="444" y="186">Dec 10</text><text x="604" y="186">Dec 11</text><text x="764" y="186">Dec 12</text><text x="924" y="186">Dec 13</text><text x="1084" y="186">Dec 14</text>
+      </svg>
+    </div>
+
+    <div class="sec">
+      <p class="st">Every run, newest first</p>
+      <table>
+        <tr><th style="width:120px">Run date</th><th style="width:80px">Job</th><th style="width:90px">Status</th><th class="r" style="width:110px">Rows loaded</th><th class="r" style="width:70px">Issues</th><th>Checks found</th></tr>
+        <tr><td>Dec 14, 2026</td><td>daily</td><td>Success</td><td class="r">200</td><td class="r">1</td><td>info: missing_youtube, kept</td></tr>
+        <tr><td>Dec 13, 2026</td><td>daily</td><td>Success</td><td class="r">200</td><td class="r">1</td><td>info: missing_youtube, kept</td></tr>
+        <tr><td>Dec 12, 2026</td><td>daily</td><td>Success</td><td class="r">200</td><td class="r">1</td><td>info: missing_youtube, kept</td></tr>
+        <tr><td>Dec 11, 2026</td><td>daily</td><td>Success</td><td class="r">200</td><td class="r">1</td><td>info: missing_youtube, kept</td></tr>
+        <tr><td>Dec 10, 2026</td><td>daily</td><td>Success</td><td class="r">200</td><td class="r">2</td><td>warn: missing_day, flagged; info: missing_youtube, kept</td></tr>
+        <tr><td>Dec 9, 2026</td><td>daily</td><td>Success</td><td class="r">200</td><td class="r">1</td><td>info: missing_youtube, kept</td></tr>
+        <tr><td>Dec 8, 2026</td><td>daily</td><td class="acc">Failed</td><td class="r mut">none</td><td class="r">0</td><td class="mut">Stopped before loading</td></tr>
+      </table>
+      <p class="pg"><span>1 to 7 of 16</span><span>‹</span><span>›</span></p>
+    </div>
+
+    <p class="foot">info: logged and kept. warn: flagged for review. error: the run stopped. Error messages aren't published because they can contain connection details.</p>
+  </div>
+</div>
+
+</body>
+</html>
