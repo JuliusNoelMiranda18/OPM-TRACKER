@@ -26,3 +26,7 @@ data/staging/
 
 # Tableau Hyper API log
 hyperd.log
+
+# Tableau temporary recovery files
+dashboards/.~*
+*.twbr

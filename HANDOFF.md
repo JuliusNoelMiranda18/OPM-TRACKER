@@ -1,38 +1,68 @@
-# OPM Breakout Tracker: handoff (updated 2026-12-16)
+# OPM Breakout Tracker: handoff for Stage 4 (dashboard) and Stage 5 (weekly alert), 2026-12-17
 
-> **2026-12-16: the dashboard moved from Looker Studio to Tableau Public (fed by a Google Sheet).** Read `docs/tableau-plan.md` first. The Data Studio section below is historical (page 1 stays as is). New Stage 4 tasks are 4.5 to 4.10 in `OPM/01 Project/Plan.md`. The loop is autonomous now (no "go" gates; stop only for owner checks, owner-only steps, unresolved errors). Never commit or push: send a commit message plus commands when a substage is committable.
+For the next agent. Start by reading `CLAUDE.md` (the loop and rules), then `OPM/00 Home.md`, `OPM/01 Project/Plan.md`, `OPM/01 Project/Progress.md`, `docs/tableau-plan.md`, `docs/tableau-page1-design.md`. Stages 1 to 3 are done. This file covers only what is left in Stages 4 and 5 (Stage 6 docs comes after).
 
+## Rules that apply (owner's, see CLAUDE.md and memory)
+- Autonomous loop, no "go" gates. Senior dev (main session) briefs, reviews, decides, writes no code. Order: `coder` (must start with `ponytail: loaded`) -> review -> `qa` (data analyst: numbers vs DB, each page answers its question) -> `scribe` (vault) -> next. Test budget is spent: 8 of 8 planned tests exist; add none.
+- Stop and notify only for: a check before something risky or new, owner-only steps, unresolved errors, a committable substage. Notification = PushNotification + osascript Mac notification + full text in chat.
+- **Never commit or push.** Give a one-line commit message and each git command in its own one-line ```bash block.
+- Never enter or request passwords/keys. Never post to Discord for real without the owner's yes (`DISCORD_WEBHOOK_URL` is already in the owner's local `.env`).
+- Owner dislikes long messages: short, plain, table when useful. Owner is busy, so do everything that needs no owner input first.
 
-Start a new session by reading `CLAUDE.md`, then `OPM/00 Home.md`, `OPM/01 Project/Plan.md`, `OPM/01 Project/Progress.md`. Follow the CLAUDE.md loop: one substage at a time, brief, "go", coder, review, QA, scribe, notification. Never write code yourself as senior dev.
+## Architecture (as built)
+Daily GitHub Actions run (kworb + YouTube -> Supabase Postgres) -> step `python -m src.sheets_export` writes 7 views to the Google Sheet "OPM dashboard data" (tabs v_overview_daily, v_opm_share, v_verified_opm, v_breakout_watch, v_breakout_precision, v_artist_tracks, v_data_health) -> Tableau Public reads the Sheet as an extract ("Keep my data in sync") -> dashboard. Weekly: `src/weekly.py` -> breakouts -> Groq recap -> code check -> Discord. Verified OPM = Filipino artist or Tagalog lyrics, confirmed; a Groq label alone never verifies.
 
-## Where we are
-- Stage 1 to 3 done and committed. Stage 4 (dashboard): 4.1 views and 4.2 connection committed (HEAD `4a14f4c`). **4.3 is in progress**, nothing uncommitted in git (the vault `OPM/` is gitignored).
-- Product shape: main view is all PH trending songs; a special section ranks **verified** OPM songs (Filipino artist or Tagalog lyrics, confirmed; a Groq answer alone never verifies).
+## Git state
+Committed and pushed through `9702932` (sheets export, Stage 5 modules, workbook builder). Pending for the owner: one cleanup commit removing `dashboards/.~opm-tracker__15370.twbr` (Tableau temp file that got committed; `git rm --cached`, plus the .gitignore and doc changes). `sql/views/v_verified_opm.sql` has an old uncommitted edit from before this session: ask the owner commit or leave.
 
-## 4.3 Data Studio report (built for the owner in the built-in browser)
-- Report "OPM Breakout Tracker Report", URL: `https://datastudio.google.com/reporting/aa66708d-f86d-47d7-83c7-caaea2bceea6/page/zdCFG/edit`. **Not shared.** Sharing ("anyone with the link can view") is 4.4 and needs the owner's explicit yes.
-- **Page 1 (PH Trending) done**, from `v_overview_daily`: scorecards Total streams, Verified OPM share (at least), Songs on chart; "Latest chart date" card; latest-day song table (filter "Latest chart day"); daily streams line chart with filter "No backfill" (exclude `source` = `backfill`); title and note "Spotify rankings arrive 2 days late". Figures matched the DB on Dec 6.
-- **Page 2 added but empty.** The PostgreSQL connector form is open; the **owner must fill it in** (host/port/database, user `looker_reader.<project id>`, their `looker_reader` password, tick Enable SSL and upload `~/Desktop/prod-ca-2021.pem`, client auth unticked), then pick `v_verified_opm`, Add, Add to report. Never type or ask for the password.
-- Still to build: Verified OPM page (`v_verified_opm`), Breakout Watch (`v_breakout_watch`: flagged table, Spotify vs YouTube line for a chosen song, "breakouts this week" card), Artist Drill-down (`v_artist_tracks`), Data Health (`v_data_health`; Plan says a bar of issues by check but the view only has a per-run `issue_summary` string, so adjust or tell the owner). Each needs its own data source (owner types the password).
-- Then 4.4: owner shares the report, screenshots go to `dashboards/`, Stage 4 manual check. Stage 5 (alert, recap, eval, `DISCORD_WEBHOOK_URL` secret) and Stage 6 (docs) after.
+## STAGE 4: what is left
 
-## Browser tips (Data Studio in the built-in pane)
-- Use `resize_window` 1400x900. Clicks on the canvas fail ("frame owner is CSS-transformed") when the canvas is scaled; the page often works right after resizing and screenshots only repaint after a small resize (for example 1380 then 1400).
-- A filter's value must be typed and the **suggestion clicked** before Save, or it saves empty.
-- Dragging a field from the Data panel onto a field chip replaces it. Autosave works; reload to verify.
-- Reset the viewport (`resize_window` preset desktop) when done.
+Done: 4.1 views, 4.2 read-only role, 4.5 owner setup (Tableau Public app, Sheet, service account; GitHub secrets GSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON work, run #11 green), 4.6 sheets_export + daily step (committed), 4.7 Page 1 workbook built and statically QA'd.
 
-## Data collection status (checked 2026-12-13)
-- GitHub Actions `daily` runs on schedule (`0 13 * * *`); runs #3 to #7 are "Scheduled" and green, one per day Dec 9 to 13. Start times are odd (7:53 AM to 2:20 PM Manila, not 9 PM); cause unknown, logged as a note only.
-- Chart days in DB (non-backfill): Dec 6, 8, 9, 10, 11 (Spotify is about 2 days late). Dec 7 never collected, Dec 8 evening run never fired; neither can be backfilled.
-- YouTube views refresh daily; each run logs a `missing_youtube` info note (not yet investigated).
-- Backfill rows (Nov 6 to Dec 5) are survivorship-biased: never use them for daily totals or OPM share trends.
-- Expected: breakout YouTube condition about Dec 15 to 16 (needs 8 dates), lead-lag about Dec 18, precision about Dec 22. Before the YouTube condition switches on, revisit it: it compares views across different weekdays, and a missed day removes all flags.
-- 23 songs flagged for week 2026-11-30 (19 rank_climb, 4 growth_z). Thresholds stay 2 sigma / climb 20 (owner skipped 3.4).
+### 4.7 Page 1 (Trending): owner sign-off pending
+- Built by `scripts/build_workbook.py` -> `dashboards/opm-tracker.twbx` (Hyper extract inside; Tableau Public refuses non-extract data, error 3C242D89). Run with `~/.venvs/cwtwb/bin/python scripts/build_workbook.py export` then `build`. cwtwb 0.29.0a4 (community, AGPL) and tableauhyperapi live only in `~/.venvs/cwtwb`; not in requirements.txt; no MCP; never use its Tableau Cloud upload or set TABLEAU_* vars.
+- Design v2 (dark, card-based, green accent for verified OPM, "Spotify vibe" but formal): spec in `docs/tableau-page1-design.md` (v2 section). Expected numbers for Dec 14: verified OPM share 65.2%, total streams 48.6M, verified songs 125; top 10 = 8 verified, top 50 = 38, top 200 = 125.
+- Owner opens `open -a "/Applications/Tableau Public (Apple silicon).app" /Users/jouleused/Desktop/OPM-TRACKER/dashboards/opm-tracker.twbx`, clicks the Trending tab, sends a screenshot. Fix what regeneration can fix; for in-app tweaks (tooltip colour, row-header width, header colours, white strips, fonts) give exact clicks.
+- Page 1 gaps: no "biggest climbers this week" list (needs 7 days of live data, fills from about Dec 16 on); no one-line takeaway under the title.
 
-## Rules that bite
-- Owner does all commits and pushes. Never print `SUPABASE_DB_URL` or any key. No passwords, hostnames or project ids in the vault.
-- Kworb: robots.txt, one request at a time, pause, generic User-Agent. No extra YouTube keys to dodge quota.
-- Any error: stop, report, log in the vault, wait for approval.
-- Known weak spots: 8 verified songs rest on same-name MusicBrainz matches; GitHub disables schedules after 60 days of repo inactivity.
-- Vault not yet updated for: the schedule-works finding (record the missed-run Fix note as resolved) and page 1 completion/page 2 start.
+### Decision needed BEFORE 4.8 (blocker)
+The tier chart ("Verified OPM by chart tier", Top 10 / 50 / 200) uses a `tier_mix` table derived INSIDE the extract by build_workbook.py. The Google Sheet has no such tab, so swapping the data source to the Sheet would break it. Recommended fix: add a view `v_tier_mix` (sql/views/), add it to VIEWS in `src/sheets_export.py`, grant it in the looker_role SQL (and its REVOKE line), run the daily export, then rebuild the workbook against it. Also the Dec 7 gap: the builder adds a NULL row so the line shows a gap; the Sheet does not, so handle it with a Tableau date scaffold or accept a bridged line and say so.
+
+### 4.8 Publish Page 1 (owner, click by click; give the steps)
+Tableau Public: connect Google Drive -> "OPM dashboard data" (tabs v_overview_daily, v_opm_share, v_tier_mix), Data > Replace Data Source, extract, File > Save to Tableau Public As, tick "Keep my data in sync". Next day confirm the refresh happened alone. Then set the GitHub secret/variable DASHBOARD_URL.
+
+### 4.9 Pages 2 to 5 (none built; only planned in `docs/tableau-plan.md`)
+Same dark style as Page 1 (the v2 spec only covers Page 1: extend it with the same card, colour, type rules; failure colour on page 5 is #FF5A5F). Every page gets a one-line takeaway under the title. Data analyst QA per page against the DB.
+
+| Page | Question | Source tabs | Open points |
+|---|---|---|---|
+| 2 Verified OPM | Which verified songs lead and how fast is verified OPM growing? | v_verified_opm | Content not final: ranked verified list, verified streams per day, "new entries this week". |
+| 3 Breakouts | What broke out this week and did the flags hold up? | v_breakout_watch, v_breakout_precision | About 35 breakouts a week: show a top-N, not a dump. Precision stays empty until about Dec 22. The YouTube-leads-Spotify finding has no tab in the Sheet yet (needs a view). |
+| 4 Artists | How is one artist doing across tracks? | v_artist_tracks | Needs a default artist or it mixes everyone. |
+| 5 Pipeline | Is the data trustworthy today? | v_data_health | Data has one issue summary per run, so no "issues by check" chart unless a view is added. Show run status, rows, freshness, known gaps (Dec 7 missing, backfill Nov 6 to Dec 5 excluded from totals). |
+
+### 4.10 Final publish (owner), about Dec 22
+When precision, YouTube condition and lead-lag have data: publish all pages, screenshots into `dashboards/`, README link. Then the owner's learning checkpoint: explain the calculated fields (replaces the old 4.3 checkpoint).
+
+## STAGE 5: what is left
+
+Done and committed (mocked, never posted to Discord): 5.1 `src/discord.py`, 5.2 `src/recap.py`, 5.3 `src/evaluate.py`, 5.4 `src/weekly.py` + `.github/workflows/weekly.yml`, 5.6 `eval/questions.json` + question runner, 5.8 tests (`tests/test_evaluate.py`, `tests/test_weekly.py`; pytest 8/8). Module notes are in `OPM/03 Modules/`.
+
+### How it works
+Wednesday 01:30 UTC (09:30 Manila): judge the most recent Sunday (Manila) by cutting chart and videos to date <= that Sunday before `breakout.flag_breakouts`; if no chart row for that Sunday, exit 1 "not loaded yet". The chart is about 2 days late, so the Sunday chart arrives with Tuesday's daily run: hence Wednesday. Guard against reposting: `ai_recaps.posted` for the week_start; after a real post it is always set (placeholder row model 'none' when there is no recap). Groq (openai/gpt-oss-120b, fallback openai/gpt-oss-20b): one small call per week with pre-computed numbers only, JSON out; code checks every number (`evaluate.check_figures` plus `check_text_numbers`); recap shown only if accuracy >= 0.9 else "Recap withheld". Discord: allowed_mentions parse [], `@` stripped, 1,900-char chunks, URL never printed. `--dry-run` runs everything in a rolled-back transaction (the Groq call is real). A scheduled run has no dry_run input, so it posts for real; the manual run's dry_run input defaults to true.
+
+Message shape (dry run, week of Dec 7 to 13): header with period and "as of Sunday Dec 13", Market line (verified OPM share 64.4%, total streams 47,614,837), "Trending (top 5 of 35 breakouts)" with [OPM] tags, "Verified OPM breakouts (26 total)" listing verified ones not already shown, optional recap, optional "Full dashboard: <DASHBOARD_URL>".
+
+### Left to do
+1. **Weekly workflow never ran on GitHub.** Owner: Actions -> weekly -> Run workflow with dry_run ticked (no Discord secret needed); read the log; fix whatever fails.
+2. **5.5 (owner):** add GitHub secret `DISCORD_WEBHOOK_URL` (GROQ_API_KEY and SUPABASE_DB_URL secrets already exist), later `DASHBOARD_URL` after 4.8. Do not let the owner add it until they are ready for a real Wednesday post. First real post, then run again: it must not repost. Preferably a private test channel.
+3. **Stage 5 manual check** from Plan.md (the above run with dry_run true, then false).
+4. **Eval accuracy for the README:** only week 2026-11-30 (judged Dec 6, source daily) qualifies, so label "small sample, 1 week". 15 questions in `eval/questions.json`; smoke run 3/3, all 15 resolve in SQL. Run `python -m src.evaluate --questions` for real (15 Groq calls, 8 s apart, free tier 8K tokens/min) once more live weeks exist (about Dec 22 and later); per-track questions name specific tracks, so each new week needs its own entries. Caveat for the README: 7-day baselines for Dec 6 reach into backfill rows.
+5. **5.7 learning checkpoint (owner, do not do it for them):** read the logged wrong answers and write a 3-sentence finding; needs the real eval run first.
+
+## Facts and gotchas
+- Backfill rows (Nov 6 to Dec 5) are survivorship-biased: dashboard daily totals and shares must filter `source <> 'backfill'`. Dec 7 was never collected (show as a gap). Latest chart date in the DB at the time of writing: 2026-12-14 (Monday); 2026-12-13 is the Sunday just judged.
+- Google key file `~/opm-sheets-key.json` is outside the repo; `.env` has GSHEET_ID, GOOGLE_SERVICE_ACCOUNT_FILE, DISCORD_WEBHOOK_URL.
+- Daily GitHub runs start at odd times (7:53 AM to 2:20 PM Manila although cron is 13:00 UTC); cause unknown.
+- Python 3.15 in `.venv` (project) and `~/.venvs/cwtwb` (Tableau tooling). `gh` CLI is not installed on the owner's Mac.
+- The vault `OPM/` and `CLAUDE.md` are gitignored; the scribe keeps the vault current (Stage 5 is already recorded, including 5 fix notes).
