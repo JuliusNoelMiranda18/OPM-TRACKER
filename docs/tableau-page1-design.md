@@ -127,3 +127,22 @@ Tableau renames the Sheet's columns on connect, and calcs and shelves match fiel
 - Duplicates: the later table's column gets ` (` + table name with `_` as `!`, title case + `)`: `Date (V!Opm!Share)`, `Chart Date (V!New!Songs)`. `v_overview_daily` keeps `Date`, `v_climbers` keeps `Chart Date`.
 - The calc `Streams` was dropped: the raw column is now also called `Streams`, and Tableau maps by name.
 - Table names are the tab names (`v_overview_daily`, `v_opm_share`, `v_climbers`, `v_new_songs`), unchanged.
+
+# Page 2 "OPM Muna" (4.9a-2, 2026-12-19) and the Page 1 bottom card
+
+Page 1 bottom card is now "Total daily streams, top 200 (millions)": line of `SUM(Total Streams) / 1,000,000` by day (calc `Streams daily M`), neutral gray-blue `#8FA3B8` (green is only for verified OPM), end value labelled ("47.6M"), axis 45 to 50 (daily totals sit at 47-49M), Dec 7 bridged. Legend and footer unchanged (they never mentioned the share line).
+
+Page 2 is a second dashboard in the same workbook, 1200 x 800, same theme, fonts, padding and fixed sizes as Page 1. Data: tabs `v_opm_depth` and `v_verified_growers`, related to `v_overview_daily` on `Date` = `Chart Date (V!Opm!Depth)` / `Chart Date (V!Verified!Growers)`.
+
+| Zone | Height | Content |
+|---|---|---|
+| Header | 64 | "OPM Muna!" (26 Semibold), "How is Filipino music doing on the chart?", right block "Data as of ..." / "Chart runs ~2 days late" (same sheet as Page 1) |
+| Market line | 28 | Same sheet as Page 1 |
+| Body | 628 (4.9a-3, fills 784 like Page 1) | Left 734: card "Verified OPM share of streams by day, % (axis from 55%)" (the green share line, moved from Page 1). Right 450, two cards of 314: "Where OPM sits on the chart" and "Fastest-growing verified OPM (streams, 7 days)" |
+| Legend | 24 | "■ Verified OPM" green; "Verified = Filipino artist or Tagalog lyrics, confirmed" |
+| Footer | 40 | Same two lines as Page 1 |
+
+- "Where OPM sits on the chart": three rows ordered by `Bucket Order` (sorted descending on the calc `Bucket sort` = 0 - Bucket Order), green bar = `Verified Share`, axis fixed 0 to 1 so bars compare. The row header is one text calc `Depth label`: "Top 10  ·  8 of 10  ·  71% of streams" (header width 270, left-aligned).
+- "Fastest-growing verified OPM": five rows, row header `Grow Label`, green bar = `Grow Pct` (axis max 3x the longest bar, room for the label), bar label `Grow Text`. The placeholder row ("No verified growers this week", 0) shows like Climbers.
+- Not built: a New-verified-entries card (`v_verified_new` stays unused).
+- The "Market line" and "Chart date" sheets sit on both dashboards.

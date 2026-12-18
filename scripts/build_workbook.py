@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 XLSX = ROOT / "data" / "cache" / "tableau_pages_1.xlsx"  # data/ is not ignored as a whole; data/cache/ is
 HYPER = ROOT / "data" / "cache" / "tableau_pages_1.hyper"
 TWB = ROOT / "dashboards" / "opm-tracker.twbx"
-VIEWS = ["v_overview_daily", "v_opm_share", "v_climbers", "v_new_songs"]  # same names as the Google Sheet tabs
+VIEWS = ["v_overview_daily", "v_opm_share", "v_climbers", "v_new_songs", "v_opm_depth", "v_verified_growers"]  # same names as the Google Sheet tabs
 
 
 def export_xlsx():
@@ -98,6 +98,7 @@ def xlsx_to_hyper():
 # Design system (docs/tableau-page1-design.md)
 CANVAS, CARD, LINE, TEXT, SECOND, ACCENT, OTHER = ("#121212", "#1C1C1E", "#2C2C2E", "#FFFFFF", "#B3B3B3",
                                                   "#1ED760", "#5A5A5E")
+NEUTRAL = "#8FA3B8"  # light gray-blue: total streams (not verified OPM, so not green)
 FONT, HEAD_FONT = "Tableau Book", "Tableau Semibold"  # Tableau's own families: ship with Tableau and Public
 LATEST = "[Date] = [Latest Chart Date] AND [Source] <> 'backfill'"  # latest chart day of v_overview_daily, no backfill
 D = "[Date (V!Opm!Share)]"  # date column of the v_opm_share table, as Tableau names the duplicate (see caption())
@@ -158,6 +159,11 @@ def add_calcs(ed):
     f("Day", D, "date", role="dimension")
     f("End label", f"MAX(IF {D} = [Latest chart day] THEN STR(ROUND([Verified Opm Share] * 100, 1)) + \"%\" END)",
       "string", role="measure")
+    f("Streams daily M", "[Total Streams] / 1000000", "real", default_format='0"M"')  # Page 1 total-streams line
+    f("End streams label", f"MAX(IF {D} = [Latest chart day] THEN STR(ROUND([Total Streams] / 1000000, 1)) + \"M\" END)", "string", role="measure")
+    # Page 2: one text per depth row (v_opm_depth); Bucket sort is negative so a descending sort gives Top 10 first
+    f("Depth label", '[Bucket] + "  ·  " + [Depth Text] + "  ·  " + STR(ROUND([Verified Share] * 100)) + "% of streams"', "string", role="dimension")
+    f("Bucket sort", "0 - [Bucket Order]", "real")
     f("Show in table", f"{LATEST} AND [Rank] <= 10", "boolean", role="dimension")
     f("Share pct", "[Verified Opm Share] * 100", "real", default_format='0"%"')  # axis shows 70% not 0.7
     f("Song label", 'STR([Rank]) + "  " + [Track]', "string", role="dimension")
@@ -196,7 +202,7 @@ def build():
     ed.set_hyper_connection(str(xlsx_to_hyper()), tables=[{"name": v} for v in VIEWS],
                             relationships=[{"left": VIEWS[0], "right": VIEWS[1], "keys": [("Date", "Date (V!Opm!Share)")]},
                                            *({"left": VIEWS[0], "right": t, "keys": [("Date", c)]}
-                                             for t, c in zip(VIEWS[2:], ("Chart Date", "Chart Date (V!New!Songs)")))])
+                                             for t, c in zip(VIEWS[2:], ("Chart Date", "Chart Date (V!New!Songs)", "Chart Date (V!Opm!Depth)", "Chart Date (V!Verified!Growers)")))])
     add_calcs(ed)
     import pandas as pd
     frames = {"Climbers": pd.read_excel(XLSX, sheet_name="v_climbers"),  # same data as the Hyper tables, for the axis maximum
@@ -234,6 +240,45 @@ def build():
          pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": ACCENT},
          gridline_style={"rows": {"stroke_color": LINE}})
     tip(ed, "Share by day", "Verified OPM share", "SUM(Share pct)")
+
+    # Page 1 bottom card: neutral line of total daily streams (green is reserved for verified OPM); axis left on Tableau auto-range (no zero forced for a line)
+    ed.add_worksheet("Total streams")
+    ed.configure_chart("Total streams", mark_type="Line", columns=["DAYTRUNC(Day)"], rows=["SUM(Streams daily M)"],
+                       label="End streams label")
+    dark(ed, "Total streams",
+         axis_style={"per_field": [
+             {"field": "SUM(Streams daily M)", "attr": "title", "value": "", "scope": "rows"},
+             {"field": "SUM(Streams daily M)", "attr": "text-format", "value": '0"M"', "scope": "rows"},
+             {"field": "DAYTRUNC(Day)", "attr": "title", "value": "", "scope": "cols"}]},
+         pane_mark_style={"mark-color": NEUTRAL},
+         pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": NEUTRAL},
+         gridline_style={"rows": {"stroke_color": LINE}})
+    tip(ed, "Total streams", "Total streams", "SUM(Streams daily M)")
+
+    # Page 2 depth card: verified share per chart-position bucket, bars on a fixed 0 to 1 axis so rows compare; the row header is the text
+    ed.add_worksheet("OPM depth")
+    ed.configure_chart("OPM depth", mark_type="Bar", rows=["Depth label"], columns=["SUM(Verified Share)"],
+                       color_map={}, sort_descending="SUM(Bucket sort)", sort_field="Depth label",
+                       axis_fixed_range={"min": 0, "max": 1, "scope": "cols",
+                                         "field": f"[{ed._datasource.get('name')}].[sum:Verified Share:qk]"})
+    dark(ed, "OPM depth", hide_axes=True, hide_gridlines=True, hide_zeroline=True,
+         cell_formats=[{"field": "Depth label", "attr": "width", "value": 270}],
+         hdr=[{"field": "Depth label", "attr": "width", "value": 270}],
+         pane_mark_style={"mark-color": ACCENT})
+    tip(ed, "OPM depth", "Verified share of streams", "Depth label")
+
+    # Page 2 growers card: same pattern as Climbers (placeholder row has Grow Pct 0)
+    ed.add_worksheet("Growers")
+    top = max(float(pd.read_excel(XLSX, sheet_name="v_verified_growers")["grow_pct"].max()), 1)
+    ed.configure_chart("Growers", mark_type="Bar", rows=["Grow Label"], columns=["SUM(Grow Pct)"], color="Grow Status",
+                       color_map={"Verified OPM": ACCENT}, label="Grow Text", sort_descending="SUM(Grow Pct)", sort_field="Grow Label",
+                       axis_fixed_range={"min": 0, "max": top * 3, "scope": "cols",
+                                         "field": f"[{ed._datasource.get('name')}].[sum:Grow Pct:qk]"})
+    dark(ed, "Growers", hide_axes=True, hide_gridlines=True, hide_zeroline=True,
+         cell_formats=[{"field": "Grow Label", "attr": "width", "value": 270}],
+         hdr=[{"field": "Grow Label", "attr": "width", "value": 270}],
+         pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": TEXT, "text-align": "left"})
+    tip(ed, "Growers", "Songs", "Grow Text")
 
     # top 10: horizontal bars, one row per song, green = verified; label = streams + 7-day move; row header widened
     ed.add_worksheet("Top 10")
@@ -278,25 +323,37 @@ def build():
     legend = {"type": "text", "fixed_size": 24, "style": gap, "runs": [
         run("■ Verified OPM", ACCENT), run("     ■ Not verified", OTHER),
         run("     ▲▼ rank change vs 7 days ago     NEW = first week on chart", SECOND)]}
-    layout = {"type": "container", "direction": "vertical", "style": {"background-color": CANVAS, "padding": "8"}, "children": [
-        {"type": "container", "direction": "horizontal", "fixed_size": 64, "style": gap, "children": [
-            {"type": "container", "direction": "vertical", "fixed_size": 720, "children": [
-                text("LSS Song of the Week", 26, TEXT, 36, HEAD_FONT),
-                text("What is the Philippines streaming right now?", 13, SECOND, 20)]},
-            ws("Chart date", fixed_size=464)]},
+    root = lambda *kids: {"type": "container", "direction": "vertical", "style": {"background-color": CANVAS, "padding": "8"},
+                          "children": list(kids)}
+    header = lambda title, sub: {"type": "container", "direction": "horizontal", "fixed_size": 64, "style": gap, "children": [
+        {"type": "container", "direction": "vertical", "fixed_size": 720, "children": [
+            text(title, 26, TEXT, 36, HEAD_FONT), text(sub, 13, SECOND, 20)]},
+        ws("Chart date", fixed_size=464)]}
+    footer = {"type": "container", "direction": "vertical", "fixed_size": 40, "style": gap, "children": [
+        text(t, 11, SECOND, 16) for t in FOOTER]}
+    column = lambda w, *kids: {"type": "container", "direction": "vertical", "fixed_size": w, "children": list(kids)}
+    body = lambda *cols, h=438: {"type": "container", "direction": "horizontal", "fixed_size": h, "children": list(cols)}
+    layout = root(
+        header("LSS Song of the Week", "What is the Philippines streaming right now?"),
         ws("Market line", style=gap, fixed_size=28),
-        {"type": "container", "direction": "horizontal", "fixed_size": 438, "children": [
-            {"type": "container", "direction": "vertical", "fixed_size": 734, "children": [
-                card("Top 10 today", "Top 10", 438)]},
-            {"type": "container", "direction": "vertical", "fixed_size": 450, "children": [
-                card("Biggest climbers (places up, 7 days)", "Climbers", 219),
-                card("New on the chart (bar = daily streams)", "New songs", 219)]}]},
-        card("Verified OPM share of streams by day, % (axis from 55%)", "Share by day", 190),
-        legend,
-        {"type": "container", "direction": "vertical", "fixed_size": 40, "style": gap, "children": [
-            text(t, 11, SECOND, 16) for t in FOOTER]}]}
+        body(column(734, card("Top 10 today", "Top 10", 438)),
+             column(450, card("Biggest climbers (places up, 7 days)", "Climbers", 219),
+                    card("New on the chart (bar = daily streams)", "New songs", 219))),
+        card("Total daily streams, top 200 (millions)", "Total streams", 190),
+        legend, footer)
     ed.add_dashboard("Trending", width=1200, height=800, layout=layout, worksheet_names=[
-        "Market line", "Chart date", "Share by day", "Top 10", "Climbers", "New songs"])
+        "Market line", "Chart date", "Total streams", "Top 10", "Climbers", "New songs"])
+    legend2 = {"type": "text", "fixed_size": 24, "style": gap, "runs": [
+        run("■ Verified OPM", ACCENT), run("     Verified = Filipino artist or Tagalog lyrics, confirmed", SECOND)]}
+    layout2 = root(
+        header("OPM Muna!", "How is Filipino music doing on the chart?"),
+        ws("Market line", style=gap, fixed_size=28),
+        body(column(734, card("Verified OPM share of streams by day, % (axis from 55%)", "Share by day", 628)),
+             column(450, card("Where OPM sits on the chart", "OPM depth", 314),
+                    card("Fastest-growing verified OPM (streams, 7 days)", "Growers", 314)), h=628),  # fills 784 like Page 1
+        legend2, footer)
+    ed.add_dashboard("OPM Muna", width=1200, height=800, layout=layout2, worksheet_names=[
+        "Market line", "Chart date", "Share by day", "OPM depth", "Growers"])
     TWB.parent.mkdir(exist_ok=True)
     ed.save(TWB)  # runs local XSD validation first; raises TWBValidationError on failure
     res = ed.validate_schema()
