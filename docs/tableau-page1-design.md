@@ -119,3 +119,11 @@ Replaces the v3 zone table and the v3 page size. Same palette, green-for-verifie
 | Footer | 40 | Two 11pt grey lines: source and "Dec 7 not collected"; Verified OPM definition, share is a minimum, re-entries show no movement. |
 
 The tier chart is gone; the page reads only the four Sheet tabs `v_overview_daily`, `v_opm_share`, `v_climbers`, `v_new_songs`.
+
+# Field names (4.8a, 2026-12-19): built to survive "Replace Data Source" to the Google Sheet
+
+Tableau renames the Sheet's columns on connect, and calcs and shelves match fields by name. So the Hyper tables are written with Tableau's names (`caption()` in `scripts/build_workbook.py`) and every formula, shelf, filter, sort and axis uses them. Column types match Tableau's reading of the Sheet too (whole-number columns are BIGINT even when they hold NULLs), or Replace Data Source creates "(1)" copies.
+- Rule: `_` becomes a space, each word is capitalised (`total_streams` = `Total Streams`, `rank_change_7d` = `Rank Change 7D`, `opm_label` = `Opm Label`).
+- Duplicates: the later table's column gets ` (` + table name with `_` as `!`, title case + `)`: `Date (V!Opm!Share)`, `Chart Date (V!New!Songs)`. `v_overview_daily` keeps `Date`, `v_climbers` keeps `Chart Date`.
+- The calc `Streams` was dropped: the raw column is now also called `Streams`, and Tableau maps by name.
+- Table names are the tab names (`v_overview_daily`, `v_opm_share`, `v_climbers`, `v_new_songs`), unchanged.

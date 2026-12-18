@@ -37,16 +37,31 @@ def export_xlsx():
     return counts
 
 
+def caption(table, col, taken):
+    """Tableau's name for a Sheet column: `total_streams` -> `Total Streams`, `rank_change_7d` -> `Rank Change 7D`.
+
+    A name already used by an earlier table gets ` (V!Opm!Share)`: the table name, `_` -> `!`, title case
+    (seen in Tableau: `Date (V!Opm!Share)`, `Chart Date (V!New!Songs)`). `taken` is the set of names so far; it is updated.
+    """
+    cap = col.replace("_", " ").title()
+    if cap in taken:
+        cap += f" ({table.replace('_', '!').title()})"
+    taken.add(cap)
+    return cap
+
+
 def xlsx_to_hyper():
     """Write one Hyper table (Extract.<name>) per xlsx sheet, with real types.
 
-    Datetime columns with no time part become DATE, other datetimes TIMESTAMP; ints BIG_INT,
+    Columns are named as Tableau names the Google Sheet's columns (see caption()), so "Replace Data Source"
+    to the Sheet keeps every field, calc and shelf. Datetime columns with no time part become DATE, other datetimes TIMESTAMP; ints and floats whose non-null values are all whole BIG_INT (NULL kept), other
     floats DOUBLE (NaN -> NULL), bool BOOL, everything else TEXT. Returns the Hyper path.
     """
     import pandas as pd
     from tableauhyperapi import (Connection, CreateMode, HyperProcess, Inserter, SqlType,
                                  TableDefinition, TableName, Telemetry)
     HYPER.unlink(missing_ok=True)
+    taken = set()  # column names so far, for duplicates across tables
     with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU) as hp, \
             Connection(hp.endpoint, str(HYPER), CreateMode.CREATE_AND_REPLACE) as conn:
         conn.catalog.create_schema_if_not_exists("Extract")
@@ -64,11 +79,13 @@ def xlsx_to_hyper():
                     t, f = SqlType.bool(), bool
                 elif k in "iu":
                     t, f = SqlType.big_int(), int
+                elif k == "f" and (df[c].dropna() % 1 == 0).all():  # NaN made pandas float; Tableau types the Sheet column integer
+                    t, f = SqlType.big_int(), lambda x: None if pd.isna(x) else int(x)
                 elif k == "f":
                     t, f = SqlType.double(), lambda x: None if pd.isna(x) else float(x)
                 else:
                     t, f = SqlType.text(), lambda x: None if pd.isna(x) else str(x)
-                cols.append(TableDefinition.Column(str(c), t))
+                cols.append(TableDefinition.Column(caption(v, str(c), taken), t))
                 conv.append(f)
             td = TableDefinition(TableName("Extract", v), cols)
             conn.catalog.create_table(td)
@@ -82,8 +99,8 @@ def xlsx_to_hyper():
 CANVAS, CARD, LINE, TEXT, SECOND, ACCENT, OTHER = ("#121212", "#1C1C1E", "#2C2C2E", "#FFFFFF", "#B3B3B3",
                                                   "#1ED760", "#5A5A5E")
 FONT, HEAD_FONT = "Tableau Book", "Tableau Semibold"  # Tableau's own families: ship with Tableau and Public
-LATEST = "[date] = [latest_chart_date] AND [source] <> 'backfill'"  # latest chart day of v_overview_daily, no backfill
-D = "[date (v_opm_share)]"  # the date column of the v_opm_share sheet (the other sheet also has `date`)
+LATEST = "[Date] = [Latest Chart Date] AND [Source] <> 'backfill'"  # latest chart day of v_overview_daily, no backfill
+D = "[Date (V!Opm!Share)]"  # date column of the v_opm_share table, as Tableau names the duplicate (see caption())
 FOOTER = ["Source: Spotify Philippines chart via kworb, about 2 days late. Dec 7 not collected.",
           "Verified OPM = Filipino artist or Tagalog lyrics, confirmed by hand; share is a minimum. Re-entries show no movement."]
 
@@ -104,31 +121,31 @@ def add_calcs(ed):
     f = ed.add_calculated_field
     # scorecards (v_opm_share)
     f("Latest chart day", f"{{FIXED : MAX({D})}}", "date")
-    f("Previous chart day", f"{{FIXED : MAX(IF {D} < [Latest chart day] AND NOT ISNULL([total_streams]) THEN {D} END)}}", "date")
+    f("Previous chart day", f"{{FIXED : MAX(IF {D} < [Latest chart day] AND NOT ISNULL([Total Streams]) THEN {D} END)}}", "date")
     f("Chart date text", '"Data as of " + LEFT(DATENAME("month", [Latest chart day]), 3) + " " + '
       'STR(DAY([Latest chart day]))', "string", role="measure")
-    f("Share latest", _at("Latest chart day", "verified_opm_share"), "real", default_format="0.0%")
-    f("Share previous", _at("Previous chart day", "verified_opm_share"), "real", default_format="0.0%")
+    f("Share latest", _at("Latest chart day", "Verified Opm Share"), "real", default_format="0.0%")
+    f("Share previous", _at("Previous chart day", "Verified Opm Share"), "real", default_format="0.0%")
     f("Share change text", _delta(" pts", "([Share latest] - [Share previous])",
                                   "STR(ROUND(([Share latest] - [Share previous]) * 100, 1))"), "string", role="measure")
     # big numbers are strings: Tableau ignores a field's number format inside label runs
     f("Share text", 'STR(ROUND([Share latest] * 100, 1)) + "%"', "string", role="measure")
-    f("Streams latest", _at("Latest chart day", "total_streams"), "real", default_format='#,##0.0,,"M"')
+    f("Streams latest", _at("Latest chart day", "Total Streams"), "real", default_format='#,##0.0,,"M"')
     f("Streams text", 'STR(ROUND([Streams latest] / 1000000, 1)) + "M"', "string", role="measure")
-    f("Streams previous", _at("Previous chart day", "total_streams"), "real")
+    f("Streams previous", _at("Previous chart day", "Total Streams"), "real")
     f("Streams change text", _delta("%", "([Streams latest] / [Streams previous] - 1)",
                                     "STR(ROUND(([Streams latest] / [Streams previous] - 1) * 100, 1))"), "string", role="measure")
     # week over week: NULL (shown as a note) while the day exactly 7 days earlier is not stored
-    f("Streams 7 days earlier", _at("Latest chart day", "total_streams").replace(
+    f("Streams 7 days earlier", _at("Latest chart day", "Total Streams").replace(
         f"{D} = [Latest chart day]", f"{D} = DATEADD('day', -7, [Latest chart day])"), "real")
     f("Week over week growth", "IF [Streams 7 days earlier] > 0 THEN [Streams latest] / [Streams 7 days earlier] - 1 END",
       "real", default_format="0.0%")
     f("Week over week text", 'IF ISNULL([Week over week growth]) THEN "Week over week: not enough days yet" ELSE '
       '"Week over week: " + (IF [Week over week growth] >= 0 THEN "+" ELSE "" END) + '
       'STR(ROUND([Week over week growth] * 100, 1)) + "%" END', "string", role="measure")
-    f("Songs latest", _at("Latest chart day", "verified_opm_songs"), "real", default_format="0")
+    f("Songs latest", _at("Latest chart day", "Verified Opm Songs"), "real", default_format="0")
     f("Songs text", "STR([Songs latest])", "string", role="measure")
-    f("Songs previous", _at("Previous chart day", "verified_opm_songs"), "real")
+    f("Songs previous", _at("Previous chart day", "Verified Opm Songs"), "real")
     f("Songs change text", _delta("", "([Songs latest] - [Songs previous])",
                                   "STR([Songs latest] - [Songs previous])"), "string", role="measure")
     # one string for the market line (fields used only inside label runs do not render)
@@ -136,21 +153,20 @@ def add_calcs(ed):
       '"  (" + [Share change text] + ")" END + "   ·   " + [Songs text] + " of the top 200 songs are verified OPM"',
       "string", role="measure")
     # trend and table (v_overview_daily)
-    f("OPM status", "IF [opm_label] = 'opm' AND [opm_verified] THEN 'Verified' ELSE 'Other' END", "string")
+    f("OPM status", "IF [Opm Label] = 'opm' AND [Opm Verified] THEN 'Verified' ELSE 'Other' END", "string")
     # line chart: day axis, and a label on the latest day only (MAX over a string keeps the line unbroken)
     f("Day", D, "date", role="dimension")
-    f("End label", f"MAX(IF {D} = [Latest chart day] THEN STR(ROUND([verified_opm_share] * 100, 1)) + \"%\" END)",
+    f("End label", f"MAX(IF {D} = [Latest chart day] THEN STR(ROUND([Verified Opm Share] * 100, 1)) + \"%\" END)",
       "string", role="measure")
-    f("Show in table", f"{LATEST} AND [rank] <= 10", "boolean", role="dimension")
-    f("Share pct", "[verified_opm_share] * 100", "real", default_format='0"%"')  # axis shows 70% not 0.7
-    f("Streams", "[streams]", "real", default_format="#,##0")
-    f("Song label", 'STR([rank]) + "  " + [track]', "string", role="dimension")
+    f("Show in table", f"{LATEST} AND [Rank] <= 10", "boolean", role="dimension")
+    f("Share pct", "[Verified Opm Share] * 100", "real", default_format='0"%"')  # axis shows 70% not 0.7
+    f("Song label", 'STR([Rank]) + "  " + [Track]', "string", role="dimension")
     f("Streams M", 'STR(ROUND(SUM([Streams]) / 1000000, 1)) + "M"', "string", role="measure")
     # rank movement over 7 days: NEW (on the chart 7 days or less and no rank 7 days ago), up/down arrow, dash = unchanged, blank = no earlier rank
-    f("Move text", 'IF [days_on_chart] <= 7 AND ISNULL([rank_change_7d]) THEN "NEW" ELSEIF ISNULL([rank_change_7d]) THEN "" ELSEIF [rank_change_7d] > 0 '
-      'THEN "▲ " + STR([rank_change_7d]) ELSEIF [rank_change_7d] < 0 THEN "▼ " + STR(ABS([rank_change_7d])) ELSE "–" END',
+    f("Move text", 'IF [Days On Chart] <= 7 AND ISNULL([Rank Change 7D]) THEN "NEW" ELSEIF ISNULL([Rank Change 7D]) THEN "" ELSEIF [Rank Change 7D] > 0 '
+      'THEN "▲ " + STR([Rank Change 7D]) ELSEIF [Rank Change 7D] < 0 THEN "▼ " + STR(ABS([Rank Change 7D])) ELSE "–" END',
       "string", role="dimension")
-    f("Bar label", 'MAX([artist]) + "  ·  " + [Streams M] + "   " + MAX([Move text])', "string", role="measure")
+    f("Bar label", 'MAX([Artist]) + "  ·  " + [Streams M] + "   " + MAX([Move text])', "string", role="measure")
 
 
 def tip(ed, sheet, name, field):
@@ -178,9 +194,9 @@ def build():
     ed = TWBEditor("")
     ed.clear_worksheets()
     ed.set_hyper_connection(str(xlsx_to_hyper()), tables=[{"name": v} for v in VIEWS],
-                            relationships=[{"left": VIEWS[0], "right": VIEWS[1], "keys": [("date", "date")]},
-                                           *({"left": VIEWS[0], "right": t, "keys": [("date", "chart_date")]}
-                                             for t in VIEWS[2:])])
+                            relationships=[{"left": VIEWS[0], "right": VIEWS[1], "keys": [("Date", "Date (V!Opm!Share)")]},
+                                           *({"left": VIEWS[0], "right": t, "keys": [("Date", c)]}
+                                             for t, c in zip(VIEWS[2:], ("Chart Date", "Chart Date (V!New!Songs)")))])
     add_calcs(ed)
     import pandas as pd
     frames = {"Climbers": pd.read_excel(XLSX, sheet_name="v_climbers"),  # same data as the Hyper tables, for the axis maximum
@@ -233,8 +249,8 @@ def build():
 
     # side panels: two-line row label (track over artist), bars coloured by verified status
     for sheet, label, value, text, status in (
-            ("Climbers", "mover_label", "mover_change", "mover_text", "mover_status"),
-            ("New songs", "new_label", "new_streams", "new_text", "new_status")):
+            ("Climbers", "Mover Label", "Mover Change", "Mover Text", "Mover Status"),
+            ("New songs", "New Label", "New Streams", "New Text", "New Status")):
         ed.add_worksheet(sheet)
         top = int(frames[sheet].iloc[:, 3].max()) or 1
         ed.configure_chart(sheet, mark_type="Bar", rows=[label], columns=[f"SUM({value})"], color=status,

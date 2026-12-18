@@ -30,3 +30,4 @@ hyperd.log
 # Tableau temporary recovery files
 dashboards/.~*
 *.twbr
+dashboards/probe-sheet-source.twbx
