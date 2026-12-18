@@ -1,4 +1,4 @@
-"""Copy the 7 dashboard views into a Google Sheet, one tab per view, replaced on every run.
+"""Copy the 9 dashboard views into a Google Sheet, one tab per view, replaced on every run.
 
 Depends on: gspread, src.config (GSHEET_ID, GOOGLE_SERVICE_ACCOUNT_JSON / _FILE), src.db.connect.
 Used by: the second step of .github/workflows/daily.yml; `python -m src.sheets_export`.
@@ -13,7 +13,8 @@ import gspread
 from src import config, db
 
 VIEWS = ["v_overview_daily", "v_opm_share", "v_verified_opm", "v_breakout_watch",
-         "v_breakout_precision", "v_artist_tracks", "v_data_health"]
+         "v_breakout_precision", "v_artist_tracks", "v_data_health",
+         "v_climbers", "v_new_songs"]
 
 
 def _cell(v):

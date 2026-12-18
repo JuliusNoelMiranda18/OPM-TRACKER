@@ -22,7 +22,7 @@ Replaces the colours and layout in `dashboard-redesign-plan.md` section 3 for th
 
 **Colours (one accent):** ink `#16181B`, secondary `#5F6368`, line `#E3E3DF`, other `#C9CAC6`, accent (verified OPM) deep teal `#0B6E66` (5.6:1 on the canvas). Red is kept for page 5 "failed" only, `#B3261E`.
 
-**Type:** Roboto if available (Tableau Public Mac may substitute; list what it substituted). Title 24 px medium, left-aligned. Question line 14 px secondary. KPI number 40 px medium, label 12 px secondary above it. Table 12 px. Notes 11 px secondary.
+**Type:** "Tableau Semibold" for the title and card titles, "Tableau Book" for everything else (both ship with Tableau and render on Tableau Public). Title 24 px medium, left-aligned. Question line 14 px secondary. KPI number 40 px medium, label 12 px secondary above it. Table 12 px. Notes 11 px secondary.
 
 **Layout, top to bottom**
 1. Header: "Trending" (left) and "What is the Philippines streaming right now?" under it. At the right, the as-of line: "Chart date Dec 14, 2026" (from the data, not typed).
@@ -32,7 +32,7 @@ Replaces the colours and layout in `dashboard-redesign-plan.md` section 3 for th
    - "Verified OPM songs in the top 200": **125** in ink, "+3 vs previous day".
 3. Two columns below, same height:
    - Left (about 60%): "Top 10 songs on the chart" table: Rank, Track, Artist, Streams (right-aligned, full numbers), OPM status shown as the word "Verified" in teal or blank. Light row lines only, no header fill. The two 7-day columns are left out until the data has them (about Dec 16 onward); keep them in the data source.
-   - Right (about 40%): "Verified OPM share of streams, by day" as a line with end-of-line label ("65.2%"), y axis zoomed to 55% to 75% and the chart title says "axis starts at 55%". Dec 7 gap shown as a gap (line break), not a joined line. Replaces the stacked area.
+   - Right (about 40%): "Verified OPM share of streams, by day" as a line with end-of-line label ("65.2%"), y axis zoomed to 55% to 75% and the chart title says "axis starts at 55%". Dec 7 is bridged by the line (the Sheet has no row for it; the footer says it was not collected). Replaces the stacked area.
 4. Footer, 11 px: the source and caveat line, plus "Dec 7 was not collected."
 
 **Tooltips:** two lines only, bold name then value, no field-name boilerplate (`Day of date`, `Verified OPM`). **Hover:** Tableau's default highlight on the table row and line point only. **Motion:** none (static Tableau page; nothing to animate).
@@ -69,7 +69,7 @@ Owner feedback on v1: bland, only the numbers have colour; table shows "..." for
 3. Main row (same height):
    - Left card, 60%: **"Top 10 on the Philippines chart"** as a horizontal bar chart, NOT a text table. Rows = "Track  ·  Artist" in full (give the label column enough width, wrap or shorten only with a trailing ellipsis as a last resort, never cut the artist), bars = streams, bar colour = Verified OPM (green) vs Other (grey), data label at bar end with streams in millions (1.6M), rank number as a prefix ("1  Alice · GDEE"). Sort by rank. This replaces the truncated table and fills the card.
    - Right column, 40%, two stacked cards:
-     a. **"Verified OPM share of streams, by day"**: green line on card, zoomed axis 55% to 75% with the zoom stated in the title, end label (65.2%), gap on Dec 7.
+     a. **"Verified OPM share of streams, by day"**: green line on card, zoomed axis 55% to 75% with the zoom stated in the title, end label (65.2%), Dec 7 bridged (footer says not collected).
      b. **"Verified OPM by chart tier"**: 100% stacked horizontal bars for Top 10, Top 50, Top 200 (latest chart day, from `v_overview_daily`: rank <= 10 / 50 / 200), green = verified, grey = other, labels show "8 of 10" style counts or percentages. Answers "is OPM stronger at the top of the chart?".
 4. Footer 11 px secondary: source and caveat, "Dec 7 was not collected."
 
@@ -82,3 +82,40 @@ Owner feedback on v1: bland, only the numbers have colour; table shows "..." for
 
 ## QA checks (data analyst)
 Numbers match the 4.7 QA table; tier counts match a DB query on the latest chart day; bars sorted by rank; no truncated names; accent only on verified OPM; percent shown as percent; no empty card area bigger than a margin; no scrolling.
+
+---
+
+# v3 (2026-12-18, after the owner opened v2): "what is trending / new", not "how big is OPM"
+
+Same dark style, palette and green-for-verified-OPM as v2. Built by `scripts/build_workbook.py`.
+
+| Zone | Content |
+|---|---|
+| Header | Title "LSS Song of the Week", subtitle "What is the Philippines streaming right now?". Top right, wider: "Data as of Dec 15" and "The chart runs about 2 days late". |
+| Market line (slim) | "Verified OPM share of streams (at least): 65.2% (+x pts vs previous day) · 125 of the top 200 songs are verified OPM". The 200 is typed text (the chart is always 200 songs). |
+| 3 cards | Top 3 songs of the latest chart day: rank, green "● VERIFIED OPM" marker when verified, track, artist, streams in millions. Three fixed 400 px wide zones, 116 px high, track at 16pt so it fits one line. |
+| Top 10 (left, big) | Bars = streams, green = verified. Row label "rank  track" (header width 300). Bar label = "artist  ·  streams  move", move: "▲ 3", "▼ 4", "–" (unchanged), "NEW" when days_on_chart <= 7 and no rank 7 days ago, blank when no rank 7 days ago. |
+| Share by day (left, small) | Same line as v2, below the Top 10. |
+| Biggest climbers (right) | Top 5 by rank_change_7d > 0 on the latest chart day, row label = track (header 260), bar label "artist  ·  ▲ 148  now #46". |
+| New on the chart (right) | Top 5 by rank with days_on_chart <= 7 and no rank 7 days ago (rank_change_7d NULL). Row label = "#rank  track", bar label = "artist  ·  1.23M". A "How to read this page" card fills the rest of the right column. |
+
+Empty case: climbers and new songs are views (`v_climbers`, `v_new_songs`, also Sheet tabs); with no rows they hold one placeholder row ("No climbers this week", "No new songs this week") with a zero bar. Tier mix chart and its table are removed. Daily figures exclude `source = 'backfill'`.
+
+Page is 1200 x 900 with fixed pixel zones (Tableau ignored weights): header 80, market line 28, cards 116, body 636 (left Top 10 396 + share 240; right climbers 230 + new 230 + how-to 176), footer 40. Worksheets use fit Entire View.
+
+---
+
+# v4 (2026-12-18, after the owner opened v3.2): one card per question, one legend
+
+Replaces the v3 zone table and the v3 page size. Same palette, green-for-verified rule, data and numbers. Removed: the three Top-n cards, "How to read this page", colour hints in chart titles. Page 1200 x 800 (fits a laptop window), root padding 8 + zone margin 4 = 12 px edge and 8 px gutters, card padding 12. Type: title 26, card titles 14, body 12-13, notes 11. Every zone has a fixed pixel size (sizes include the margin; heights sum to 784 = 800 - 16).
+
+| Zone | Height | Content |
+|---|---|---|
+| Header | 64 | Left: "LSS Song of the Week" (26) over "What is the Philippines streaming right now?" (13, grey). Right (464 wide): "Data as of Dec 15" (14) over "Chart runs ~2 days late" (11, grey), right-aligned. |
+| Market line | 28 | Existing "Market line text" sentence, one line. |
+| Body | 438 | Left 734 wide: card "Top 10 today" (row label "rank  track", bar label "artist  ·  1.6M  ▲ 1", font 13, about 36 px per row). Right 450 wide: two cards of 219, "Biggest climbers (places up, 7 days)" (5 rows) and "New on the chart (bar = daily streams)" (up to 5 rows, placeholder row when empty). |
+| Trend | 190 | Card "Verified OPM share of streams by day, % (axis from 55%)": share line, axis 55-75%, end label. |
+| Legend | 24 | One text zone: green "■ Verified OPM", grey "■ Not verified", "▲▼ rank change vs 7 days ago", "NEW = first week on chart". |
+| Footer | 40 | Two 11pt grey lines: source and "Dec 7 not collected"; Verified OPM definition, share is a minimum, re-entries show no movement. |
+
+The tier chart is gone; the page reads only the four Sheet tabs `v_overview_daily`, `v_opm_share`, `v_climbers`, `v_new_songs`.

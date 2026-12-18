@@ -1,7 +1,7 @@
 """Build Page 1 (Trending) of the Tableau dashboard as dashboards/opm-tracker.twbx.
 
 Two steps, both run with the cwtwb venv (~/.venvs/cwtwb/bin/python), never the project .venv:
-  python scripts/build_workbook.py export   # DB views -> data/cache/tableau_pages_1.xlsx
+  python scripts/build_workbook.py export   # DB views (same as the Sheet tabs) -> data/cache/tableau_pages_1.xlsx
   python scripts/build_workbook.py build    # xlsx -> .hyper extract -> packaged .twbx, validated locally against the Tableau XSD
 Tableau Public refuses live connections, so the data source is a Hyper extract bundled in the .twbx.
 Depends on: cwtwb 0.29.0a4 and tableauhyperapi (both outside requirements.txt), pandas, src.db (read-only SELECT).
@@ -14,8 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 XLSX = ROOT / "data" / "cache" / "tableau_pages_1.xlsx"  # data/ is not ignored as a whole; data/cache/ is
 HYPER = ROOT / "data" / "cache" / "tableau_pages_1.hyper"
 TWB = ROOT / "dashboards" / "opm-tracker.twbx"
-VIEWS = ["v_overview_daily", "v_opm_share"]
-TABLES = VIEWS + ["tier_mix"]  # tier_mix is derived from v_overview_daily in xlsx_to_hyper
+VIEWS = ["v_overview_daily", "v_opm_share", "v_climbers", "v_new_songs"]  # same names as the Google Sheet tabs
 
 
 def export_xlsx():
@@ -38,27 +37,8 @@ def export_xlsx():
     return counts
 
 
-def tier_mix(df):
-    """Verified vs other song counts in the top 10 / 50 / 200 on the latest chart day.
-
-    df is v_overview_daily. Verified means opm_label = 'opm' and opm_verified (same as the OPM status calc).
-    Returns one row per tier and status: chart_date, tier_size, status, songs, share (of the tier), tier_label
-    (text on the verified segment only, empty on the other so the label colour fits the green bar).
-    """
-    import pandas as pd
-    last = df[df["date"] == df["latest_chart_date"]]
-    ver = (last["opm_label"] == "opm") & last["opm_verified"].astype(bool)
-    rows = []
-    for n in (10, 50, 200):
-        top = last["rank"] <= n
-        k, tot = int((top & ver).sum()), int(top.sum())
-        rows += [(last["date"].iloc[0], n, "Verified", k, k / tot, f"{k} of {tot} verified"),
-                 (last["date"].iloc[0], n, "Other", tot - k, (tot - k) / tot, "")]
-    return pd.DataFrame(rows, columns=["chart_date", "tier_size", "status", "songs", "share", "tier_label"])
-
-
 def xlsx_to_hyper():
-    """Write one Hyper table (Extract.<name>) per xlsx sheet plus tier_mix, with real types.
+    """Write one Hyper table (Extract.<name>) per xlsx sheet, with real types.
 
     Datetime columns with no time part become DATE, other datetimes TIMESTAMP; ints BIG_INT,
     floats DOUBLE (NaN -> NULL), bool BOOL, everything else TEXT. Returns the Hyper path.
@@ -70,12 +50,8 @@ def xlsx_to_hyper():
     with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU) as hp, \
             Connection(hp.endpoint, str(HYPER), CreateMode.CREATE_AND_REPLACE) as conn:
         conn.catalog.create_schema_if_not_exists("Extract")
-        frames = {}
-        for v in TABLES:
-            df = tier_mix(frames["v_overview_daily"]) if v == "tier_mix" else pd.read_excel(XLSX, sheet_name=v)
-            frames[v] = df
-            if v == "v_opm_share":  # add an all-NULL row for each uncollected day so the line breaks there
-                df = df.set_index("date").asfreq("D").reset_index()
+        for v in VIEWS:
+            df = pd.read_excel(XLSX, sheet_name=v)
             cols, conv = [], []
             for c in df.columns:
                 k = df[c].dtype.kind
@@ -105,10 +81,11 @@ def xlsx_to_hyper():
 # Design system (docs/tableau-page1-design.md)
 CANVAS, CARD, LINE, TEXT, SECOND, ACCENT, OTHER = ("#121212", "#1C1C1E", "#2C2C2E", "#FFFFFF", "#B3B3B3",
                                                   "#1ED760", "#5A5A5E")
-FONT = "Roboto"
+FONT, HEAD_FONT = "Tableau Book", "Tableau Semibold"  # Tableau's own families: ship with Tableau and Public
+LATEST = "[date] = [latest_chart_date] AND [source] <> 'backfill'"  # latest chart day of v_overview_daily, no backfill
 D = "[date (v_opm_share)]"  # the date column of the v_opm_share sheet (the other sheet also has `date`)
-FOOTER = ("Source: Spotify Philippines daily chart via kworb, about 2 days late. Verified OPM means a Filipino "
-          "artist or Tagalog lyrics, confirmed by hand. The OPM share is a minimum. Dec 7 was not collected.")
+FOOTER = ["Source: Spotify Philippines chart via kworb, about 2 days late. Dec 7 not collected.",
+          "Verified OPM = Filipino artist or Tagalog lyrics, confirmed by hand; share is a minimum. Re-entries show no movement."]
 
 
 def _at(day, measure):
@@ -128,8 +105,8 @@ def add_calcs(ed):
     # scorecards (v_opm_share)
     f("Latest chart day", f"{{FIXED : MAX({D})}}", "date")
     f("Previous chart day", f"{{FIXED : MAX(IF {D} < [Latest chart day] AND NOT ISNULL([total_streams]) THEN {D} END)}}", "date")
-    f("Chart date text", '"Chart date " + LEFT(DATENAME("month", [Latest chart day]), 3) + " " + '
-      'STR(DAY([Latest chart day])) + ", " + STR(YEAR([Latest chart day]))', "string", role="measure")
+    f("Chart date text", '"Data as of " + LEFT(DATENAME("month", [Latest chart day]), 3) + " " + '
+      'STR(DAY([Latest chart day]))', "string", role="measure")
     f("Share latest", _at("Latest chart day", "verified_opm_share"), "real", default_format="0.0%")
     f("Share previous", _at("Previous chart day", "verified_opm_share"), "real", default_format="0.0%")
     f("Share change text", _delta(" pts", "([Share latest] - [Share previous])",
@@ -154,31 +131,26 @@ def add_calcs(ed):
     f("Songs previous", _at("Previous chart day", "verified_opm_songs"), "real")
     f("Songs change text", _delta("", "([Songs latest] - [Songs previous])",
                                   "STR([Songs latest] - [Songs previous])"), "string", role="measure")
+    # one string for the market line (fields used only inside label runs do not render)
+    f("Market line text", '"Verified OPM share of streams (at least): " + [Share text] + IF ISNULL([Share previous]) THEN "" ELSE '
+      '"  (" + [Share change text] + ")" END + "   ·   " + [Songs text] + " of the top 200 songs are verified OPM"',
+      "string", role="measure")
     # trend and table (v_overview_daily)
     f("OPM status", "IF [opm_label] = 'opm' AND [opm_verified] THEN 'Verified' ELSE 'Other' END", "string")
     # line chart: day axis, and a label on the latest day only (MAX over a string keeps the line unbroken)
     f("Day", D, "date", role="dimension")
     f("End label", f"MAX(IF {D} = [Latest chart day] THEN STR(ROUND([verified_opm_share] * 100, 1)) + \"%\" END)",
       "string", role="measure")
-    f("Show in table", "[date] = [latest_chart_date] AND [rank] <= 10", "boolean", role="dimension")
+    f("Show in table", f"{LATEST} AND [rank] <= 10", "boolean", role="dimension")
+    f("Share pct", "[verified_opm_share] * 100", "real", default_format='0"%"')  # axis shows 70% not 0.7
     f("Streams", "[streams]", "real", default_format="#,##0")
-    f("Song label", 'STR([rank]) + "  " + [track] + "  ·  " + [artist]', "string", role="dimension")
+    f("Song label", 'STR([rank]) + "  " + [track]', "string", role="dimension")
     f("Streams M", 'STR(ROUND(SUM([Streams]) / 1000000, 1)) + "M"', "string", role="measure")
-    # tier chart (tier_mix): number shown as "Top 10" so the rows sort 10, 50, 200
-    f("Tier", "[tier_size]", "integer", role="dimension", field_type="ordinal", default_format='"Top "0')
-
-
-def scorecard(ed, sheet, label, value, delta2, color, align="left", big=44, bg=CARD):
-    """Add one text-mark worksheet: label, big value, comparison line (delta2 may be None). No chrome."""
-    ed.add_worksheet(sheet)
-    runs = [{"text": label, "fontname": FONT, "fontsize": 12, "fontcolor": SECOND}, {"text": "\n"}] if label else []
-    runs.append({"field": value, "fontname": FONT, "fontsize": big, "fontcolor": color})
-    if delta2:
-        runs += [{"text": "\n"}, {"field": delta2, "fontname": FONT, "fontsize": 12, "fontcolor": SECOND}]
-    ed.configure_chart(sheet, mark_type="Text", label=value, label_runs=runs)
-    ed.configure_worksheet_style(sheet, background_color=bg, hide_axes=True, hide_gridlines=True,
-                                 hide_zeroline=True, hide_borders=True, hide_band_color=True,
-                                 pane_cell_style={"text-align": align, "vertical-align": "top"})
+    # rank movement over 7 days: NEW (on the chart 7 days or less and no rank 7 days ago), up/down arrow, dash = unchanged, blank = no earlier rank
+    f("Move text", 'IF [days_on_chart] <= 7 AND ISNULL([rank_change_7d]) THEN "NEW" ELSEIF ISNULL([rank_change_7d]) THEN "" ELSEIF [rank_change_7d] > 0 '
+      'THEN "▲ " + STR([rank_change_7d]) ELSEIF [rank_change_7d] < 0 THEN "▼ " + STR(ABS([rank_change_7d])) ELSE "–" END',
+      "string", role="dimension")
+    f("Bar label", 'MAX([artist]) + "  ·  " + [Streams M] + "   " + MAX([Move text])', "string", role="measure")
 
 
 def tip(ed, sheet, name, field):
@@ -187,12 +159,12 @@ def tip(ed, sheet, name, field):
                                         {"field": field, "fontname": FONT}])
 
 
-def dark(ed, sheet, **kw):
+def dark(ed, sheet, hdr=(), size="12", **kw):
     """Style a chart worksheet: card background, grey axis/header text, no borders. kw go to configure_worksheet_style."""
-    text = {"color": SECOND, "font-family": FONT, "font-size": "12"}
+    text = {"color": SECOND, "font-family": FONT, "font-size": size}
     ed.configure_worksheet_style(sheet, background_color=CARD, hide_borders=True, hide_col_field_labels=True,
                                  hide_row_field_labels=True, label_formats=[text],
-                                 header_formats=[{**text, "color": TEXT}], **kw)
+                                 header_formats=[{**text, "color": TEXT}, *hdr], **kw)
 
 
 def build():
@@ -205,76 +177,110 @@ def build():
         sys.exit(f"{XLSX} missing: run `export` first")
     ed = TWBEditor("")
     ed.clear_worksheets()
-    ed.set_hyper_connection(str(xlsx_to_hyper()), tables=[{"name": v} for v in TABLES],
+    ed.set_hyper_connection(str(xlsx_to_hyper()), tables=[{"name": v} for v in VIEWS],
                             relationships=[{"left": VIEWS[0], "right": VIEWS[1], "keys": [("date", "date")]},
-                                           {"left": VIEWS[0], "right": "tier_mix", "keys": [("date", "chart_date")]}])
+                                           *({"left": VIEWS[0], "right": t, "keys": [("date", "chart_date")]}
+                                             for t in VIEWS[2:])])
     add_calcs(ed)
+    import pandas as pd
+    frames = {"Climbers": pd.read_excel(XLSX, sheet_name="v_climbers"),  # same data as the Hyper tables, for the axis maximum
+              "New songs": pd.read_excel(XLSX, sheet_name="v_new_songs")}
 
-    scorecard(ed, "Verified OPM share", "Verified OPM share of streams, at least", "Share text",
-              "Share change text", ACCENT)
-    scorecard(ed, "Total streams", "Total streams", "Streams text", "Streams change text", TEXT)
-    scorecard(ed, "Verified OPM songs", "Verified OPM songs in the top 200", "Songs text",
-              "Songs change text", TEXT)
-    scorecard(ed, "Chart date", "", "Chart date text", None, SECOND, align="right", big=14, bg=CANVAS)
+    # slim market line under the title
+    ed.add_worksheet("Market line")
+    runs = [{"field": "Market line text", "fontname": FONT, "fontsize": 12, "fontcolor": TEXT}]
+    ed.configure_chart("Market line", mark_type="Text", label="Market line text", label_runs=runs)
+    ed.configure_worksheet_style("Market line", background_color=CANVAS, hide_axes=True, hide_gridlines=True,
+                                 hide_zeroline=True, hide_borders=True, hide_band_color=True,
+                                 pane_cell_style={"text-align": "left", "vertical-align": "top"})
+    # data-as-of label, top right
+    ed.add_worksheet("Chart date")
+    runs = [{"field": "Chart date text", "fontname": FONT, "fontsize": 14, "fontcolor": TEXT}, {"text": "\n"},
+            {"text": "Chart runs ~2 days late", "fontname": FONT, "fontsize": 11, "fontcolor": SECOND}]
+    ed.configure_chart("Chart date", mark_type="Text", label="Chart date text", label_runs=runs)
+    ed.configure_worksheet_style("Chart date", background_color=CANVAS, hide_axes=True, hide_gridlines=True,
+                                 hide_zeroline=True, hide_borders=True, hide_band_color=True,
+                                 pane_cell_style={"text-align": "right", "vertical-align": "top"})
 
-    # line of the daily verified share; y axis zoomed (stated in the card title), NULL day = gap
+    # line of the daily verified share; y axis zoomed (stated in the card title), uncollected day bridged
     ed.add_worksheet("Share by day")
-    ed.configure_chart("Share by day", mark_type="Line", columns=["DAYTRUNC(Day)"], rows=["SUM(verified_opm_share)"],
+    pct = next(c.get("name")[1:-1] for c in ed._datasource.findall("column") if c.get("caption") == "Share pct")  # internal name
+    ed.configure_chart("Share by day", mark_type="Line", columns=["DAYTRUNC(Day)"], rows=["SUM(Share pct)"],
                        label="End label",
-                       axis_fixed_range={"min": 0.55, "max": 0.75, "scope": "rows",
-                                         "field": f"[{ed._datasource.get('name')}].[sum:verified_opm_share:qk]"})
-    ed.set_field_format("verified_opm_share", "0%")
+                       axis_fixed_range={"min": 55, "max": 75, "scope": "rows",
+                                         "field": f"[{ed._datasource.get('name')}].[sum:{pct}:qk]"})
     dark(ed, "Share by day",
          axis_style={"per_field": [  # blank axis titles (the card title says it)
-             {"field": "SUM(verified_opm_share)", "attr": "title", "value": "", "scope": "rows"},
+             {"field": "SUM(Share pct)", "attr": "title", "value": "", "scope": "rows"},
+             {"field": "SUM(Share pct)", "attr": "text-format", "value": '0"%"', "scope": "rows"},
              {"field": "DAYTRUNC(Day)", "attr": "title", "value": "", "scope": "cols"}]},
          pane_mark_style={"mark-color": ACCENT},
          pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": ACCENT},
          gridline_style={"rows": {"stroke_color": LINE}})
-    tip(ed, "Share by day", "Verified OPM share", "SUM(verified_opm_share)")
+    tip(ed, "Share by day", "Verified OPM share", "SUM(Share pct)")
 
-    # top 10: horizontal bars, one row per song, green = verified; sorted by streams = chart rank
+    # top 10: horizontal bars, one row per song, green = verified; label = streams + 7-day move; row header widened
     ed.add_worksheet("Top 10")
     ed.configure_chart("Top 10", mark_type="Bar", rows=["Song label"], columns=["SUM(Streams)"], color="OPM status",
-                       color_map={"Verified": ACCENT, "Other": OTHER}, label="Streams M",
+                       color_map={"Verified": ACCENT, "Other": OTHER}, label="Bar label",
                        sort_descending="SUM(Streams)", sort_field="Song label",
                        filters=[{"column": "Show in table", "values": [True]}])
     dark(ed, "Top 10", hide_axes=True, hide_gridlines=True, hide_zeroline=True,
-         pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": TEXT})
+         cell_formats=[{"field": "Song label", "attr": "width", "value": 300}],
+         hdr=[{"field": "Song label", "attr": "width", "value": 300}],
+         size="13", pane_datalabel_style={"font-family": FONT, "font-size": "13", "color": TEXT})
     tip(ed, "Top 10", "Streams", "Streams M")
 
-    # tier chart: 100% bars (share sums to 1 per tier), label only on the green segment
-    ed.add_worksheet("Tier mix")
-    ed.configure_chart("Tier mix", mark_type="Bar", rows=["Tier"], columns=["SUM(share)"], color="status",
-                       color_map={"Verified": ACCENT, "Other": OTHER}, label="tier_label",
-                       axis_fixed_range={"min": 0, "max": 1, "scope": "cols",
-                                         "field": f"[{ed._datasource.get('name')}].[sum:share:qk]"})
-    dark(ed, "Tier mix", hide_axes=True, hide_gridlines=True, hide_zeroline=True,
-         pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": CANVAS})
-    tip(ed, "Tier mix", "Songs", "SUM(songs)")
+    # side panels: two-line row label (track over artist), bars coloured by verified status
+    for sheet, label, value, text, status in (
+            ("Climbers", "mover_label", "mover_change", "mover_text", "mover_status"),
+            ("New songs", "new_label", "new_streams", "new_text", "new_status")):
+        ed.add_worksheet(sheet)
+        top = int(frames[sheet].iloc[:, 3].max()) or 1
+        ed.configure_chart(sheet, mark_type="Bar", rows=[label], columns=[f"SUM({value})"], color=status,
+                           color_map={"Verified": ACCENT, "Other": OTHER}, label=text,
+                           sort_descending=f"SUM({value})", sort_field=label,
+                           # axis max 3x the longest bar leaves empty room right of every bar for its label
+                           axis_fixed_range={"min": 0, "max": top * 3, "scope": "cols",
+                                             "field": f"[{ed._datasource.get('name')}].[sum:{value}:qk]"})
+        dark(ed, sheet, hide_axes=True, hide_gridlines=True, hide_zeroline=True,
+             cell_formats=[{"field": label, "attr": "width", "value": 270}],
+             hdr=[{"field": label, "attr": "width", "value": 270}],
+             pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": TEXT, "text-align": "left"})
+        tip(ed, sheet, "Songs", text)
 
-    text = lambda t, size, color, h=None, **st: {"type": "text", **({"fixed_size": h} if h else {}), "style": st, "runs": [
-        {"text": t, "font_size": str(size), "font_color": color, "font_name": FONT}]}
-    ws = lambda n, **kw: {"type": "worksheet", "name": n, "show_title": False, **kw}
-    card_style = {"background-color": CARD, "padding": "16", "margin": "8"}
-    kpi = lambda n: ws(n, style=card_style)
-    card = lambda title, sheet, **kw: {"type": "container", "direction": "vertical", "style": card_style, **kw,
-                                       "children": [text(title, 14, TEXT, 28), ws(sheet)]}
-    layout = {"type": "container", "direction": "vertical", "style": {"background-color": CANVAS, "padding": "16"}, "children": [
-        {"type": "container", "direction": "horizontal", "fixed_size": 80, "style": {"padding": "8"}, "children": [
-            {"type": "container", "direction": "vertical", "weight": 3, "children": [
-                text("Trending", 28, TEXT, 44), text("What is the Philippines streaming right now?", 14, SECOND)]},
-            ws("Chart date")]},
-        {"type": "container", "direction": "horizontal", "fixed_size": 128, "children": [
-            kpi("Verified OPM share"), kpi("Total streams"), kpi("Verified OPM songs")]},
-        {"type": "container", "direction": "horizontal", "children": [
-            card("Top 10 on the Philippines chart (green = verified OPM)", "Top 10", weight=3),
-            {"type": "container", "direction": "vertical", "weight": 2, "children": [
-                card("Verified OPM share of streams, by day (axis starts at 55%)", "Share by day"),
-                card("Verified OPM by chart tier (green = verified, grey = other)", "Tier mix")]}]},
-        text(FOOTER, 11, SECOND, 48, padding="8")]}
+    text = lambda t, size, color, h=None, font=FONT, **st: {"type": "text", **({"fixed_size": h} if h else {}), "style": st, "runs": [
+        {"text": t, "font_size": str(size), "font_color": color, "font_name": font, "font_alignment": "0"}]}  # 0 = left (default 1 centres)
+    ws = lambda n, **kw: {"type": "worksheet", "name": n, "show_title": False, "fit": "entire", **kw}
+    # Dashboard 1200 x 800. Root padding 8 + every zone margin 4 = 12 px edge and 8 px gutters. Every zone has a fixed
+    # pixel size (Tableau ignored weights); sizes include the margin, so heights sum to 800 - 16 and widths to 1200 - 16.
+    gap = {"margin": "4"}
+    card_style = {"background-color": CARD, "padding": "12", "margin": "4"}
+    card = lambda title, sheet, h: {"type": "container", "direction": "vertical", "style": card_style, "fixed_size": h,
+                                    "children": [text(title, 14, TEXT, 26, HEAD_FONT), ws(sheet, fixed_size=h - 26 - 32)]}
+    run = lambda t, color: {"text": t, "font_size": "12", "font_color": color, "font_name": FONT, "font_alignment": "0"}
+    legend = {"type": "text", "fixed_size": 24, "style": gap, "runs": [
+        run("■ Verified OPM", ACCENT), run("     ■ Not verified", OTHER),
+        run("     ▲▼ rank change vs 7 days ago     NEW = first week on chart", SECOND)]}
+    layout = {"type": "container", "direction": "vertical", "style": {"background-color": CANVAS, "padding": "8"}, "children": [
+        {"type": "container", "direction": "horizontal", "fixed_size": 64, "style": gap, "children": [
+            {"type": "container", "direction": "vertical", "fixed_size": 720, "children": [
+                text("LSS Song of the Week", 26, TEXT, 36, HEAD_FONT),
+                text("What is the Philippines streaming right now?", 13, SECOND, 20)]},
+            ws("Chart date", fixed_size=464)]},
+        ws("Market line", style=gap, fixed_size=28),
+        {"type": "container", "direction": "horizontal", "fixed_size": 438, "children": [
+            {"type": "container", "direction": "vertical", "fixed_size": 734, "children": [
+                card("Top 10 today", "Top 10", 438)]},
+            {"type": "container", "direction": "vertical", "fixed_size": 450, "children": [
+                card("Biggest climbers (places up, 7 days)", "Climbers", 219),
+                card("New on the chart (bar = daily streams)", "New songs", 219)]}]},
+        card("Verified OPM share of streams by day, % (axis from 55%)", "Share by day", 190),
+        legend,
+        {"type": "container", "direction": "vertical", "fixed_size": 40, "style": gap, "children": [
+            text(t, 11, SECOND, 16) for t in FOOTER]}]}
     ed.add_dashboard("Trending", width=1200, height=800, layout=layout, worksheet_names=[
-        "Verified OPM share", "Total streams", "Verified OPM songs", "Chart date", "Share by day", "Top 10", "Tier mix"])
+        "Market line", "Chart date", "Share by day", "Top 10", "Climbers", "New songs"])
     TWB.parent.mkdir(exist_ok=True)
     ed.save(TWB)  # runs local XSD validation first; raises TWBValidationError on failure
     res = ed.validate_schema()

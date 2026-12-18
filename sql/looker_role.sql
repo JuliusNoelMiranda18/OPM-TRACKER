@@ -18,5 +18,7 @@ GRANT SELECT ON
     v_verified_opm,
     v_breakout_watch,
     v_artist_tracks,
-    v_data_health
+    v_data_health,
+    v_climbers,
+    v_new_songs
 TO looker_reader;
