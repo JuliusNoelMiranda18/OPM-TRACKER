@@ -59,7 +59,7 @@ Owner feedback on v1: bland, only the numbers have colour; table shows "..." for
 | Text | `#FFFFFF` | Numbers, titles, track names |
 | Secondary | `#B3B3B3` | Labels, axis text, artist names (7.9:1 on card) |
 | Accent | `#1ED760` | Verified OPM only: bars, line, number, the word "Verified" |
-| Other | `#5A5A5E` | Non-verified bars and everything else |
+| Other | `#9A9AA0` (was `#5A5A5E`, 4.14) | Non-verified bars and everything else |
 | Failed (page 5) | `#FF5A5F` | Failures only |
 
 ## Layout (1200 x 800, no scrolling, 24 px padding, 16 px gaps, every card same inner padding 16)
@@ -242,3 +242,48 @@ Supersedes 4.11 where they differ. No table was dropped (13 tables, same relatio
 | 5 Pipeline | The dot sits at 0.02; the label is `Health label` = 4 non-breaking spaces + `Health Text`, so the text starts clear of the dot. Failed-run bar is 12% of the biggest recent run (was 8%) so the "failed" label fits on it. |
 | 1, 2 | Side panels (`Climbers`, `New songs`, `Growers`): row header = track only (cut at 22, width 170, calcs `Mover track`, `New track`, `Grow track`); label after the bar = two NBSP + artist (cut 12) + short value ("▲ 81", "0.18M", "+45%"); axis 3.5x. `Verified top`: header = `Vtop track` ("n  track" cut at 30, width 260); label `Vtop bar text` = artist (cut 16) + "PH #r  ·  x.xM", axis 3.2x. Tooltips still show the full text where the view has it. |
 | All bar sheets | `text-align: left` is removed from every bar sheet's label style (Climbers, New songs, Growers, Verified top (had none), Flagged list, Top artists, Artist tracks, and Health checks), matching Page 1 `Top 10`: it put the label at the bar's left edge, on the bar. Labels now start after the bar end; the estimates in this table already count bar + label. `Health label` is now 4 non-breaking spaces (was 8). Text sheets keep their `text-align` (it aligns the text block, no bar). Every label carries two leading NBSP (`PAD`) so it never starts on the bar. Estimates assume ~7 px per character at 12 pt and ~7.5 at 13 pt; not seen in Tableau. |
+
+# Design pass 4.13 (2026-12-20, after the dashboard critique)
+
+Supersedes 4.11 and 4.12 where they differ. Same theme, fonts, fixed 1200 x 800 zones. Still 13 tables and the same relationships (no table added). Two views changed by appending columns: `v_breakout_top` and `v_artist_tracks`.
+
+**Page order:** 1 Trending, 2 Breakouts, 3 OPM Muna, 4 Artists, 5 Pipeline (dashboard names `Trending`, `Breakouts`, `OPM Muna`, `Artists`, `Pipeline`). No footer or legend names a page number.
+
+**Wording:** the gray state is "Not verified (yet)" in every legend and in the Page 1 share chart. Verified OPM = `opm_label = 'opm'` AND `COALESCE(opm_verified, false)`.
+
+| Page | Change |
+|---|---|
+| 1 Trending | Header sub: "LSS = last song syndrome, the dashboard's name. What is the Philippines streaming right now?". The one-sentence slim line is replaced by three big numbers (76 px row, 28 pt Semibold, caption 12 pt gray): `KPI streams` (+ `KPI streams cap`) "46.8M" / "top-200 streams today  ·  +x% vs previous day" (v_opm_share); `KPI top` (+ `KPI top cap`) #1 song (cut 22) / "#1 song today  ·  artist"; `KPI verified` "119 / 200" / "songs in the top 200 are verified OPM" (one sheet, fixed caption). Bottom card is now `Share area`: stacked area of each day's streams split verified OPM (green) vs not verified (yet) (gray), calc `Streams share` = day's streams of the group over the day's total (FIXED on `Date`, daily rows only, filter calc `Daily row`), axis fixed 0 to 100%. Climbers label = artist (cut 8) + "▲ 81  ·  now #50" (axis 4.5x). Zones: header 64, KPI 76, body 400 (climbers and new 200 each), area 180, legend 24, footer 40. Sheets `Trend line`, `Total streams` and calcs `Streams daily M`, `End streams label`, `Trend line text` are gone. |
+| 2 Breakouts | Two lists on one page: `Verified flags` (card "Verified OPM flags (top 8)", 352 px) and `Flagged list` (card "All flagged songs (top 6)", 276 px), same axis (2.6x the highest score) so bars compare. Both read `v_breakout_top`, filtered on `Flag List` = Verified / All. Row header = `Flag track`: the track alone in curly quotes (cut 32), so a song called "13" reads as “13”, not a rank. Bar = growth score; label `Flag bar text` = artist (cut 20) + "score 2.5  ·  PH #80  ·  ▲ 4  ·  streams surge" (rank is the one on the flag day; "score n/a" when the song has too little history, bar 0). Slim line `Flags line text`: "8 of 23 flagged songs this week are verified OPM". Placeholder row "No verified OPM flags this week". |
+| 3 OPM Muna | The share is a big number (`KPI share` "63.7%", 28 pt) with its caption beside it (`KPI share cap`: "of top-200 streams are verified OPM, at least  ·  +x pts vs previous day"); zones: header 64, KPI 56, body 600, legend, footer. `Market line` sheet and calc removed. `OPM depth` label = "Top 10  ·  71%" (one metric per bar, song count dropped, header 170). Card titles: "Where OPM sits: verified share of streams", "Fastest-growing verified OPM, 7 days". |
+| 4 Artists | `Artist track text` = "now #14  ·  peak 0.8M" (or "not on the latest chart"); uses the new `v_artist_tracks.track_now_rank` (caption `Track Now Rank`). The "N days" part is gone. Legend text updated. |
+| 5 Pipeline | `Runs loaded` x axis is the run's Manila date as a discrete date (calc `Run`, "Dec 18"), sorted by date by Tableau; bars use MAX (not SUM) so two runs on one date never add up. Failed run is still red (`Rows plot` fixed bar, label "failed"). |
+
+**Gaps (Dec 7 was never collected):** `Share by day`, `Share area` and `Artist by day` now use a discrete exact-date axis (`Day`, `Chart day`, `Artist day`, shown "Dec 7") with Tableau's "show missing values" on (`show-full-range`), so Dec 7 is an empty column and the line breaks there. The runs chart has no Dec 7 column (its x axis is runs, and no run happened that day); the Pipeline warning strip carries that. Not verified in Tableau.
+
+**Views changed (append columns only):**
+| View | Appended | Why |
+|---|---|---|
+| `v_breakout_top` | `flag_list` ('Verified' / 'All'), `flags_verified` | two lists in one table; the verified count for the slim line. Rows: top 8 verified + top 6 all (14 rows) instead of top 8. `flag_bar` is the score floored at 0 (NULL = 0), `flag_text` now starts with "score x.x". `flag_week` stays the first column (existing key). |
+| `v_artist_tracks` | `track_now_rank` | the track's rank on the latest non-backfill chart date, NULL when off the chart |
+
+**Calc captions added:** Streams caption, Top song, Top song caption, Verified count text, Share caption, Daily streams, Streams share, Share status, Daily row, Chart day. Changed: Day, Artist day, Run (now dates), Depth label, Flag track, Flag bar text, Flags line text, Mover bar text, Artist track text. Removed: Market line text, Trend line text, Streams daily M, End streams label.
+
+**Sheets:** new `KPI streams`, `KPI streams cap`, `KPI top`, `KPI top cap`, `KPI verified`, `KPI share`, `KPI share cap`, `Share area`, `Verified flags`. Removed `Trend line`, `Market line`, `Total streams`. 13 tables unchanged. For the Replace Data Source step: new Sheet columns `Flag List`, `Flags Verified`, `Track Now Rank` (the Sheet tabs are re-exported; no new tab).
+
+# Design pass 4.14 (2026-12-20, owner-approved critique fixes)
+
+Supersedes 4.11 to 4.13 where they differ. Same 13 tables, relationships and fixed 1200 x 800 zones. No view changed.
+
+| Item | Change |
+|---|---|
+| Tooltips | Every chart sheet has a rich tooltip (`tip(ed, sheet, head_field, (label, field), ...)`, cwtwb `configure_custom_tooltip`): bold track/artist/run, then rank, streams, 7-day change (Top 10), `Mover Text` / `New Text` (side panels), `Flag Text` = score, rank, move, reason (flag lists), songs and top track (Top artists), best rank and streams (Artist by day), run date, rows loaded, status, issues (Runs loaded), result and status (Health checks). Fields come from the sheet's own table only. Not seen in Tableau. |
+| Click to filter | Native parameter action `Pick artist` on dashboard `Artists` only: clicking a `Top artists` bar sets parameter `Artist pick` (source field `Artist Name`, keep current value on deselect). Both right-hand cards already filter on the parameter, and the dropdown stays. Text line above the cards says so. Not tested in Tableau. |
+| Colour | `Artist by day` line and dots use the "not verified" gray `#9A9AA0` (was steel blue). Steel blue `#8FA3B8` is now only Page 5 "ok" (health dots, success bars, legend "OK"). |
+| Contrast | Footers, legend notes, KPI captions, header sub-lines and the range line use `FOOT` `#D6D6D6` (about 10:1 on `#1C1C1E`; was `#B3B3B3` at 11 px). Footers are 12 px, 2 lines each, and no sentence repeats across pages (the "Verified OPM = ..." definition is only in Page 1's footer). |
+| Date range | Header right block is two stacked sheets: line 1 the data-as-of (`Chart date`, `Chart date 2`, `Chart date 4`, `Flag week`, `Last run`), line 2 `Range` / `Range kworb` = "Dec 6 to Dec 17" from calcs `First chart day` and `Latest chart day` (v_opm_share), with "  ·  kworb lags 2-3 days" on Pages 1 and 5 only. The old second lines ("Share counts confirmed songs only", "Artists as credited on the chart", "Weekly flags, updated Wednesdays") are gone (the footers say the same). |
+| Breakouts wording | Sub-line "Which songs took off in the latest flag week?", `Flag week text` "Latest flag week: Nov 30", `Flags line text` "... flagged songs in the latest flag week are verified OPM". Footer says once that streams-surge flags always score above rank-climb flags (surge needs score > 2.0), so surges list first. The placeholder row text "No verified OPM flags this week" comes from the view (not changed). |
+| Climbers | Axis 5.5x the largest bar (was 4.5x) so the longest label ("Coming ...  ·  ▲ 65  ·  now #112", ~31 chars, ~215 px) fits the ~255 px plot beside the shortest tall bar. |
+| Pipeline `Run` | `DATE(DATEADD('hour', 8, [Started At]))`: two runs on one date land in the same column (bar height = MAX). |
+
+**Colour values (contrast on the card `#1C1C1E`):** not verified (yet) gray `#9A9AA0` 6.1:1 (was `#5A5A5E`, 2.5:1, raised everywhere it is used: bars, area, line, legend squares, so one gray means "not verified (yet)"); verified green `#1ED760` 8.9:1; Page 5 ok `#8FA3B8` 6.6:1.
