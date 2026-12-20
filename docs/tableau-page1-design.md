@@ -146,3 +146,70 @@ Page 2 is a second dashboard in the same workbook, 1200 x 800, same theme, fonts
 - "Fastest-growing verified OPM": five rows, row header `Grow Label`, green bar = `Grow Pct` (axis max 3x the longest bar, room for the label), bar label `Grow Text`. The placeholder row ("No verified growers this week", 0) shows like Climbers.
 - Not built: a New-verified-entries card (`v_verified_new` stays unused).
 - The "Market line" and "Chart date" sheets sit on both dashboards.
+
+# Page 3 "Breakouts" (4.9b-2, 2026-12-19)
+
+Third dashboard, 1200 x 800, same theme, fonts, padding and fixed sizes. Data: tabs `v_breakout_top` (8 rows, top by growth score of the latest flag week) and `v_leadlag_status` (1 row).
+
+| Zone | Height | Content |
+|---|---|---|
+| Header | 64 | "Breakout Watch" (26 Semibold), "Which songs are taking off this week?", right block "Week of Nov 30" / "Weekly flags, updated Wednesdays" (sheet `Flag week`, from `Flag Week`) |
+| Slim line | 28 | "23 songs flagged this week  ·  top 8 by growth score" (sheet `Flags line`, from `Flags Total`) |
+| Body | 628 | Left 734: card "Flagged this week (bar = growth score)" (sheet `Flagged list`): row header `Flag Label`, bar `Flag Bar` coloured by `Flag Status` (green Verified, gray Other), label `Flag Text`, header width 300, placeholder row handled. Right 450, two cards of 314: static text "Do flags hold up? Still charting after 14 days" and "Does YouTube lead Spotify?" (sheet `Lead lag`: `Leadlag Text` big, static caption) |
+| Legend | 24 | Verified OPM, Not verified, "growth score = how far this week's streams jump above normal" |
+| Footer | 40 | Two lines: source and "not predictions"; Verified OPM and growth score definition |
+
+- Relationships: cwtwb refuses tables that are not linked, so every table joins `v_overview_daily` on a date. No sheet uses two tables from different relationships, so Tableau never joins them in a view. `Flag Week` is a weekly date, so it rarely matches a chart date (placeholder-grade link).
+
+**Data model for the Tableau swap** (recreate by hand on the Google Sheet; every join is Date = date, relationship not join, in Tableau's names)
+
+| Table (Sheet tab) | Key field | Joins to |
+|---|---|---|
+| `v_overview_daily` | `Date` | root, the other eleven tables join to it |
+| `v_opm_share` | `Date (V!Opm!Share)` | `v_overview_daily` . `Date` |
+| `v_climbers` | `Chart Date` | `v_overview_daily` . `Date` |
+| `v_new_songs` | `Chart Date (V!New!Songs)` | `v_overview_daily` . `Date` |
+| `v_opm_depth` | `Chart Date (V!Opm!Depth)` | `v_overview_daily` . `Date` |
+| `v_verified_growers` | `Chart Date (V!Verified!Growers)` | `v_overview_daily` . `Date` |
+| `v_breakout_top` | `Flag Week` | `v_overview_daily` . `Date` |
+| `v_leadlag_status` | `Leadlag Asof` | `v_overview_daily` . `Date` |
+| `v_artist_tracks` | `Date (V!Artist!Tracks)` | `v_overview_daily` . `Date` |
+| `v_top_artists` | `Artist Date` | `v_overview_daily` . `Date` |
+| `v_health_summary` | `Health Asof` | `v_overview_daily` . `Date` |
+| `v_data_health` | `Run Date` | `v_overview_daily` . `Date` |
+- The Page 3 dashboard is named "Breakouts", so the flagged list sheet is `Flagged list` (a sheet and a dashboard may not share a name).
+- TODO (after Dec 22): `v_breakout_precision` fills; replace the static "Do flags hold up?" text with a bar chart of `still_charting / flagged` by week from that view (add it to `VIEWS`, rebuild).
+
+# Page 4 "Artists" (4.9c, 2026-12-19)
+
+Fourth dashboard, 1200 x 800, same theme, fonts, padding and fixed sizes. Data: `v_top_artists` (10 rows) and `v_artist_tracks` (all artists, one row per track and day).
+
+| Zone | Height | Content |
+|---|---|---|
+| Header | 64 | "Artist Spotlight" (26 Semibold), "Who is carrying the charts?", right block "Data as of ..." (sheet `Chart date`, shared) |
+| Slim line | 28 | Static: "Pick an artist: their streams by day and every song on the chart" |
+| Body | 628 | Left 440: card "Top 10 artists by streams today" (sheet `Top artists`: row header `Artist Name` width 130, bar `Artist Streams` coloured by `Artist Status`, label `Artist Text`). Right 744: picker (50), card "Streams by day, M" (290, sheet `Artist by day`: line of `Artist streams M` per `Artist day`), card "Tracks on the chart" (288, sheet `Artist tracks`: row `Track`, bar = peak streams, colour `Artist track status`, label `Artist track text` "best #12  ·  peak 0.8M  ·  9 days") |
+| Legend | 24 | Verified OPM, Not verified, definition |
+| Footer | 40 | Source and artist-name caveat |
+
+- Naming: `v_artist_tracks` repeats `v_overview_daily`'s column names, so every one of its columns carries ` (V!Artist!Tracks)` (the later Sheet tab gets the suffix; `v_artist_tracks` is after `v_overview_daily`). `caption()` produces it; formulas use the constant `A`.
+- Picker: a string parameter `Artist pick` (list = every artist in the data at build time, default = top verified artist of `v_top_artists`, Uncle Dags). Both right sheets filter on the boolean calc `Picked artist` = artist = parameter AND `Source` <> 'backfill'. A parameter applies to every sheet by itself; cwtwb cannot share one quick filter between two sheets. Limit: the list is fixed at build time (new artists appear after a rebuild); the parameter has to be recreated by hand in the Replace Data Source step only if Tableau drops it (it lives in the workbook, not the data source).
+- Verified status per artist (left card) is the view's rule: at least half of the artist's streams from verified songs.
+
+- 4.9d touch-ups: `Artist tracks` has a fixed axis 0 to 2x the biggest track of any artist (the picker changes the data, so the max cannot follow the picked artist; small artists get shorter bars); `Artist by day` shows dots on the line (`mark-markers-mode` = all), so a one-day artist still shows.
+
+# Page 5 "Pipeline" (4.9d, 2026-12-19)
+
+Fifth dashboard, 1200 x 800, same theme, fonts, padding and fixed sizes (heights 64 + 28 + 628 + 24 + 40 = 784). Question: "Can I trust this data?". Data: `v_health_summary` (6 rows, last column `health_asof` = latest non-backfill chart date) and `v_data_health` (one row per run).
+
+| Zone | Height | Content |
+|---|---|---|
+| Header | 64 | "Can I trust this data?" (26 Semibold), "Health of the daily pipeline behind every page", right block "Last run: Dec 18" (sheet `Last run`, `MAX(Run Date)`) over "Chart data runs ~2 days late" |
+| Slim line | 28 | "3 of 6 checks OK  ·  3 warnings" (sheet `Health line`, calc from `Health Status`) |
+| Body | 628 | Left 600: card "Health checks" (sheet `Health checks`): one row per check ordered by `Health Order` (sort calc `Health sort` = 0 - Health Order), header `Health Check` (width 210), bar = constant `Health bar` = 1 on a fixed 0 to 1 axis, coloured by `Health Status` (ok `#8FA3B8`, warn amber `#F2A93B`), label `Health Text`. Right 584: card "Rows loaded per daily run, last 14 runs (red = failed run)" (sheet `Runs loaded`): bar per run (`Run` = "#" + Run Id), `Rows plot` = ZN(Rows Loaded) so a failed run (NULL rows) shows "0", axis from 0 to 1.15x the biggest of the last 14 runs, filter calc `Recent run` = Run Id > latest - 14; failed `#E4572E`, success `#8FA3B8` |
+| Legend | 24 | "■ OK" blue-gray, "■ Warning" amber, "■ Failed run" red |
+| Footer | 40 | Source; "Every load is validated before it is stored, writes are upserts (safe to repeat), and Dec 7 was never collected." |
+
+- Colour rule: green is only "verified OPM" on the other pages, so OK is the neutral blue-gray; red only for failed runs.
+- Relationships: `Date` = `Health Asof` and `Date` = `Run Date` (no twin name in earlier tables, so no suffix; `Status`, `Job` are also unique). No sheet mixes tables.
+- Limits: `Run` is text, fine while run ids stay at 2 digits for the last 14 runs (sort is alphabetical); the run chart shows runs of every job (all `daily` so far).

@@ -3,6 +3,7 @@
 --
 -- health_status is 'ok' or 'warn'. Dates are Manila. Freshness = days from the latest non-backfill chart date to today (warn above 3).
 -- Quality counts only warn/error entries from dq_log in the last 14 days; detail and error text are never exposed.
+-- health_asof (last column: CREATE OR REPLACE cannot insert mid-list) = latest non-backfill chart date, the Tableau date key.
 -- Runs with the owner's rights (security_invoker = false). REVOKE keeps the Supabase API from reading it.
 CREATE OR REPLACE VIEW v_health_summary WITH (security_invoker = false) AS
 WITH today AS (SELECT (now() AT TIME ZONE 'Asia/Manila')::date AS d),
@@ -21,6 +22,7 @@ issues AS (
 yt AS (
     SELECT (SELECT count(*) FROM fact_video_daily WHERE date_key = (SELECT max(date_key) FROM fact_video_daily)) AS vids
 )
+SELECT u.*, (SELECT latest FROM chart) AS health_asof FROM (
 SELECT 1 AS health_order, 'Latest daily run' AS health_check,
        status || ' on ' || to_char(started_at AT TIME ZONE 'Asia/Manila', 'Mon DD') AS health_text,
        CASE WHEN status = 'success' THEN 'ok' ELSE 'warn' END AS health_status
@@ -45,6 +47,7 @@ FROM yt
 UNION ALL
 SELECT 6, 'Data quality, last 14 days', n || CASE WHEN n = 1 THEN ' warning' ELSE ' warnings' END,
        CASE WHEN n = 0 THEN 'ok' ELSE 'warn' END
-FROM issues;
+FROM issues
+) u;
 
 REVOKE ALL ON v_health_summary FROM PUBLIC, anon, authenticated;
