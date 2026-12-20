@@ -165,7 +165,7 @@ Third dashboard, 1200 x 800, same theme, fonts, padding and fixed sizes. Data: t
 
 | Table (Sheet tab) | Key field | Joins to |
 |---|---|---|
-| `v_overview_daily` | `Date` | root, the other eleven tables join to it |
+| `v_overview_daily` | `Date` | root, the other twelve tables join to it |
 | `v_opm_share` | `Date (V!Opm!Share)` | `v_overview_daily` . `Date` |
 | `v_climbers` | `Chart Date` | `v_overview_daily` . `Date` |
 | `v_new_songs` | `Chart Date (V!New!Songs)` | `v_overview_daily` . `Date` |
@@ -177,6 +177,7 @@ Third dashboard, 1200 x 800, same theme, fonts, padding and fixed sizes. Data: t
 | `v_top_artists` | `Artist Date` | `v_overview_daily` . `Date` |
 | `v_health_summary` | `Health Asof` | `v_overview_daily` . `Date` |
 | `v_data_health` | `Run Date` | `v_overview_daily` . `Date` |
+| `v_verified_top` | `Vtop Date` | `v_overview_daily` . `Date` |
 - The Page 3 dashboard is named "Breakouts", so the flagged list sheet is `Flagged list` (a sheet and a dashboard may not share a name).
 - TODO (after Dec 22): `v_breakout_precision` fills; replace the static "Do flags hold up?" text with a bar chart of `still_charting / flagged` by week from that view (add it to `VIEWS`, rebuild).
 
@@ -213,3 +214,31 @@ Fifth dashboard, 1200 x 800, same theme, fonts, padding and fixed sizes (heights
 - Colour rule: green is only "verified OPM" on the other pages, so OK is the neutral blue-gray; red only for failed runs.
 - Relationships: `Date` = `Health Asof` and `Date` = `Run Date` (no twin name in earlier tables, so no suffix; `Status`, `Job` are also unique). No sheet mixes tables.
 - Limits: `Run` is text, fine while run ids stay at 2 digits for the last 14 runs (sort is alphabetical); the run chart shows runs of every job (all `daily` so far).
+
+# Design pass 4.11 (2026-12-20, after the owner's screenshots)
+
+Supersedes the page tables above where they differ. Same canvas, theme, fonts, padding and fixed 1200 x 800 zones. 13 tables now (`v_overview_daily` plus twelve joined on a date).
+
+**Wording rules.** Each page has its own slim line, chart titles and footer; no sentence repeats across pages. "Chart runs ~2 days late" is now "kworb lags 2-3 days" (Page 1 header, Page 5 header). Header right blocks are one sheet per page: `Chart date` (Page 1), `Chart date 2` (Page 2, "Share counts confirmed songs only"), `Chart date 4` (Page 4, "Artists as credited on the chart"). The slim lines are `Trend line` (Page 1) and `Market line` (Page 2), separate sheets.
+
+| Page | Change |
+|---|---|
+| 1 Trending | Slim line `Trend line text` = "Top 200 streamed 47.6M on the latest day  ·  #1 GDEE  ·  124 of the top 200 are verified OPM" (example from Dec 15; the numbers change daily, on Dec 17 it reads 46.8M, #1 GDEE, 119), all from `v_overview_daily` (latest chart day, no backfill). Page 2's line keeps the share wording, without the song count. |
+| 2 OPM Muna | New view `v_verified_top` (columns `vtop_label`, `vtop_streams`, `vtop_text`, `vtop_date`). New sheet `Verified top`: top 10 verified OPM songs of the latest chart day, row "1  track" (track cut at 34, header 300), green bar = streams, label after the bar "artist  ·  PH #2  ·  1.2M" (artist cut at 22, light text, axis 2.6x so it fits). Left column: share card shortened to 230, ranking card 398; right column unchanged (two cards of 314). Footer is its own (share is a minimum; growth definition). |
+| 3 Breakouts | Right cards share one structure: title, bold 26 pt status line (48 px), 13 pt caption: "First check Dec 22" and "6 of 7 days collected" (`Leadlag line` = dates of needed). `Lead lag` sheet is the status line only. Row header = track only (calc `Flag track`, cut at 34 characters); the bar label is "artist  ·  ▲ n  ·  #rank  ·  reason" (calc `Flag bar text`, artist cut at 20); axis 3x. |
+| 4 Artists | Card "Trending artists today"; label `Artist top text` = "n songs  ·  x.xM" (the cut-off "top: track" is gone), header 150, axis 2.4x. Picker is the parameter with caption "Filter by artist", own 64 px row at the top of the right column. Right card titles are sheets `Artist title 1` / `Artist title 2` ("<artist>: streams by day", "<artist>: tracks on the chart"). `Artist track text` starts with two non-breaking spaces, axis 3x, so the label clears the bar. |
+| 5 Pipeline | One column: strip `Health line` ("3 of 6 checks OK, 3 warnings  ·  Last run: ...  ·  Songs: ...  ·  Latest chart ..., n days old"), then card "Health checks": 6 rows of 48 px, a coloured dot (`Circle` mark at 0.02 on a 0 to 1 axis, ok `#8FA3B8`, warn `#F2A93B`) with the check name left (header 260) and the detail text beside the dot. Under it the full-width run chart (282 px). Failed runs plot a fixed bar of 8% of the biggest of the last 14 runs, red `#E4572E`, labelled "failed". `Run` = "#" + id space-padded to 3 characters so text sorts like the number past run 100. |
+
+Limits: the dot size and the picker's white background are Tableau defaults cwtwb cannot set; the dynamic titles and the picker caption need a look in Tableau after Replace Data Source.
+
+# Design pass 4.12 (2026-12-20, owner's second round of screenshots)
+
+Supersedes 4.11 where they differ. No table was dropped (13 tables, same relationships); `v_leadlag_status` and the `Lead lag` sheet stay in the workbook, unused by any dashboard.
+
+| Page | Change |
+|---|---|
+| 3 Breakouts | The two right cards ("Do flags hold up?", "Does YouTube lead Spotify?") are removed. `Flagged list` fills the full 1184 px width (card inner ~1150 px, header 300, plot ~850). Label = `Flag bar text` (two NBSP, artist cut 20, move, rank, reason; longest ~56 characters, ~430 px at 13 pt) on axis 2.5x the longest bar (~340 px), so bar + label ~770 of ~850 px. `Leadlag line` is capped with MIN, so it can never read "8 of 7". |
+| 4 Artists | Picker zone is 52 px (was 64); the two right cards are 288 px each (were 282). Post-build patch in `build()`: the paramctrl zone's `background-color` becomes the card colour `#1C1C1E` and its title run gets `fontcolor` white. The caption comes from the zone's own title (custom-title run "Filter by artist"), there is no second caption. Still a parameter. `Artist tracks` row header = `Artist track short` (track cut at 30, width 230). |
+| 5 Pipeline | The dot sits at 0.02; the label is `Health label` = 4 non-breaking spaces + `Health Text`, so the text starts clear of the dot. Failed-run bar is 12% of the biggest recent run (was 8%) so the "failed" label fits on it. |
+| 1, 2 | Side panels (`Climbers`, `New songs`, `Growers`): row header = track only (cut at 22, width 170, calcs `Mover track`, `New track`, `Grow track`); label after the bar = two NBSP + artist (cut 12) + short value ("▲ 81", "0.18M", "+45%"); axis 3.5x. `Verified top`: header = `Vtop track` ("n  track" cut at 30, width 260); label `Vtop bar text` = artist (cut 16) + "PH #r  ·  x.xM", axis 3.2x. Tooltips still show the full text where the view has it. |
+| All bar sheets | `text-align: left` is removed from every bar sheet's label style (Climbers, New songs, Growers, Verified top (had none), Flagged list, Top artists, Artist tracks, and Health checks), matching Page 1 `Top 10`: it put the label at the bar's left edge, on the bar. Labels now start after the bar end; the estimates in this table already count bar + label. `Health label` is now 4 non-breaking spaces (was 8). Text sheets keep their `text-align` (it aligns the text block, no bar). Every label carries two leading NBSP (`PAD`) so it never starts on the bar. Estimates assume ~7 px per character at 12 pt and ~7.5 at 13 pt; not seen in Tableau. |
