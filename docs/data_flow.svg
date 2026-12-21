@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" width="1100" height="420" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="420" fill="#ffffff"/>
+  <g fill="#f4f6f8" stroke="#333" stroke-width="1.5">
+    <rect x="20" y="70" width="150" height="70" rx="6"/>
+    <rect x="230" y="70" width="170" height="70" rx="6"/>
+    <rect x="460" y="70" width="150" height="70" rx="6"/>
+    <rect x="670" y="70" width="150" height="70" rx="6"/>
+    <rect x="880" y="70" width="200" height="70" rx="6"/>
+    <rect x="230" y="290" width="170" height="70" rx="6"/>
+    <rect x="460" y="290" width="150" height="70" rx="6"/>
+    <rect x="670" y="290" width="150" height="70" rx="6"/>
+    <rect x="880" y="290" width="200" height="70" rx="6"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="95" y="100" font-weight="bold">kworb chart</text>
+    <text x="95" y="120">+ YouTube API</text>
+    <text x="315" y="100" font-weight="bold">src/daily.py</text>
+    <text x="315" y="120">collect, validate (6 checks)</text>
+    <text x="535" y="100" font-weight="bold">Supabase Postgres</text>
+    <text x="535" y="120">upserts</text>
+    <text x="745" y="100" font-weight="bold">Google Sheet</text>
+    <text x="745" y="120">17 tabs</text>
+    <text x="980" y="100" font-weight="bold">Tableau Public</text>
+    <text x="980" y="120">5-page dashboard</text>
+    <text x="315" y="320" font-weight="bold">src/weekly.py</text>
+    <text x="315" y="340">breakout detection</text>
+    <text x="535" y="320" font-weight="bold">Groq recap</text>
+    <text x="535" y="340">pre-computed numbers</text>
+    <text x="745" y="320" font-weight="bold">Number check</text>
+    <text x="745" y="340">figures vs database</text>
+    <text x="980" y="320" font-weight="bold">Discord</text>
+    <text x="980" y="340">weekly post</text>
+  </g>
+  <g stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <line x1="170" y1="105" x2="228" y2="105"/>
+    <line x1="400" y1="105" x2="458" y2="105"/>
+    <line x1="610" y1="105" x2="668" y2="105"/>
+    <line x1="820" y1="105" x2="878" y2="105"/>
+    <path d="M535,142 V215 H315 V288"/>
+    <line x1="400" y1="325" x2="458" y2="325"/>
+    <line x1="610" y1="325" x2="668" y2="325"/>
+    <line x1="820" y1="325" x2="878" y2="325"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="315" y="45" fill="#333">GitHub Actions cron: daily 13:00 UTC</text>
+    <text x="315" y="265" fill="#333">GitHub Actions cron: Wednesday 01:30 UTC</text>
+    <text x="430" y="208" fill="#333" text-anchor="start" font-size="12">reads chart and YouTube data</text>
+    <text x="745" y="390" fill="#333" font-size="12">recap is posted only if every figure matches</text>
+  </g>
+</svg>

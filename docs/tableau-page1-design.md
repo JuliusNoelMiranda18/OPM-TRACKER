@@ -287,3 +287,13 @@ Supersedes 4.11 to 4.13 where they differ. Same 13 tables, relationships and fix
 | Pipeline `Run` | `DATE(DATEADD('hour', 8, [Started At]))`: two runs on one date land in the same column (bar height = MAX). |
 
 **Colour values (contrast on the card `#1C1C1E`):** not verified (yet) gray `#9A9AA0` 6.1:1 (was `#5A5A5E`, 2.5:1, raised everywhere it is used: bars, area, line, legend squares, so one gray means "not verified (yet)"); verified green `#1ED760` 8.9:1; Page 5 ok `#8FA3B8` 6.6:1.
+
+# Design pass 4.15 (2026-12-20, owner screenshot after the data-source swap)
+
+| Item | Change |
+|---|---|
+| `Share area` empty | Now a Bar mark (was Area) on the same discrete `Chart day` axis, show-full-range kept (Dec 7 = empty column), stacked per day, axis fixed 0 to 100%, green verified / gray `#9A9AA0` not verified (yet), same tooltip. Sheet name and card title unchanged. Cause of the empty Area is not certain (Area on a discrete axis, or the `Streams share` calc returning null); bars on a discrete axis are the safe mark. |
+| `Streams share` | Kept: `SUM([Daily streams]) / MIN({FIXED [Date] : SUM([Daily streams])})`. `Source`, `Opm Label`, `Opm Verified`, `Streams` and `Date` all come from `v_overview_daily`, one table, so the relationships model does not split the calc. FIXED on `Date` ignores `Share status` in the view, so the two groups sum to 100% per day. A `TOTAL()` table calc was rejected: its default addressing runs across days and needs a manual compute-by in Tableau. Backfill rows give a null `Daily streams`, so those days stay empty. |
+| Header sub-line | "LSS = last song syndrome. What is the Philippines streaming right now?" (was cut at the right edge). |
+| Climbers / New songs | Track cut 20 chars (was 22; no word-boundary cut), row header 180 px (was 165), Climbers label has 4 non-breaking spaces before the artist, axis 6x (was 5.5x); longest label (~31 chars, ~210 px) fits the ~238 px plot. |
+| Line charts | `Share by day` and `Artist by day`: Line on a discrete date axis does draw a line in Tableau, breaking at the empty Dec 7 column. `Share by day` now has markers on (as `Artist by day` already did) so it shows dots if the line fails. Not converted to a continuous axis. Not verified in Tableau. |

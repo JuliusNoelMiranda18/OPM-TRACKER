@@ -229,9 +229,9 @@ def add_calcs(ed, fail_bar):
     f("Flag bar text", f'"{PAD}" + IF CONTAINS(MAX([Flag Label]), {SEP}) THEN {_cut(_after("MAX([Flag Label])"), 20)} + "  ·  " + MAX([Flag Text]) ELSE MAX([Flag Text]) END',
       "string", role="measure")
     # side-panel bars (Page 1 Climbers / New songs, Page 2 Growers): row header = track (cut 22), label after the bar = artist (cut 12) + the short value
-    f("Mover track", _cut(_before("[Mover Label]"), 22), "string", role="dimension")
-    f("Mover bar text", f'"{PAD}" + {_cut(_after("MAX([Mover Label])"), 8)} + "  ·  " + MAX([Mover Text])', "string", role="measure")  # keeps "now #50"
-    f("New track", _cut("[New Label]", 22), "string", role="dimension")
+    f("Mover track", _cut(_before("[Mover Label]"), 20), "string", role="dimension")
+    f("Mover bar text", f'"{PAD * 2}" + {_cut(_after("MAX([Mover Label])"), 8)} + "  ·  " + MAX([Mover Text])', "string", role="measure")  # keeps "now #50"
+    f("New track", _cut("[New Label]", 20), "string", role="dimension")
     f("New bar text", f'"{PAD}" + {_cut(_before("MAX([New Text])"), 12)} + "  ·  " + {_after("MAX([New Text])")}', "string", role="measure")
     f("Grow track", _cut(_before("[Grow Label]"), 22), "string", role="dimension")
     f("Grow bar text", f'"{PAD}" + {_cut(_after("MAX([Grow Label])"), 12)} + "  ·  " + {_before("MAX([Grow Text])")}', "string", role="measure")
@@ -388,16 +388,16 @@ def build():
              {"field": "SUM(Share pct)", "attr": "title", "value": "", "scope": "rows"},
              {"field": "SUM(Share pct)", "attr": "text-format", "value": '0"%"', "scope": "rows"},
              {"field": "[Day]", "attr": "title", "value": "", "scope": "cols"}]},
-         pane_mark_style={"mark-color": ACCENT},
+         pane_mark_style={"mark-color": ACCENT, "mark-markers-mode": "all"},  # dots: a discrete-axis line can show only dots
          pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": ACCENT},
          gridline_style={"rows": {"stroke_color": LINE}})
     ed.configure_worksheet_domain_range("Share by day", ["[Day]"])  # Dec 7 (never collected) shows as an empty column, so the line breaks
     tip(ed, "Share by day", "Day", ("Verified OPM share", "SUM(Share pct)"))
 
-    # Page 1 bottom card: stacked area, each day's streams split verified OPM (green) vs not verified (yet) (gray); axis 0 to 100%
+    # Page 1 bottom card: one 100% stacked bar per day (area marks on a discrete date axis drew nothing), verified OPM (green) vs not verified (yet) (gray); axis 0 to 100%
     ed.add_worksheet("Share area")
     sa = next(c.get("name")[1:-1] for c in ed._datasource.findall("column") if c.get("caption") == "Streams share")  # internal name
-    ed.configure_chart("Share area", mark_type="Area", columns=["[Chart day]"], rows=["SUM(Streams share)"], color="Share status",
+    ed.configure_chart("Share area", mark_type="Bar", columns=["[Chart day]"], rows=["SUM(Streams share)"], color="Share status",
                        color_map={"Verified OPM": ACCENT, "Not verified (yet)": OTHER},
                        filters=[{"column": "Daily row", "values": [True]}],
                        axis_fixed_range={"min": 0, "max": 1, "scope": "rows",
@@ -408,7 +408,7 @@ def build():
              {"field": "SUM(Streams share)", "attr": "text-format", "value": "0%", "scope": "rows"},
              {"field": "[Chart day]", "attr": "title", "value": "", "scope": "cols"}]},
          gridline_style={"rows": {"stroke_color": LINE}})
-    ed.configure_worksheet_domain_range("Share area", ["[Chart day]"])
+    ed.configure_worksheet_domain_range("Share area", ["[Chart day]"])  # Dec 7 (never collected) stays an empty column
     tip(ed, "Share area", "Chart day", ("Group", "Share status"), ("Share of streams", "SUM(Streams share)"))
 
     # Page 2 depth card: verified share per chart-position bucket, bars on a fixed 0 to 1 axis so rows compare; the row header is the text
@@ -568,11 +568,11 @@ def build():
                            color_map={"Verified": ACCENT, "Other": OTHER}, label=text,
                            sort_descending=f"SUM({value})", sort_field=label,
                            # axis max: bar + label in the ~255 px plot; Climbers label also carries "now #rank", so its bar is shorter
-                           axis_fixed_range={"min": 0, "max": top * (5.5 if sheet == "Climbers" else 3.5), "scope": "cols",
+                           axis_fixed_range={"min": 0, "max": top * (6 if sheet == "Climbers" else 3.5), "scope": "cols",
                                              "field": f"[{ed._datasource.get('name')}].[sum:{value}:qk]"})
         dark(ed, sheet, hide_axes=True, hide_gridlines=True, hide_zeroline=True,
-             cell_formats=[{"field": label, "attr": "width", "value": 165}],
-             hdr=[{"field": label, "attr": "width", "value": 165}],
+             cell_formats=[{"field": label, "attr": "width", "value": 180}],
+             hdr=[{"field": label, "attr": "width", "value": 180}],
              pane_datalabel_style={"font-family": FONT, "font-size": "12", "color": TEXT})
         tip(ed, sheet, status[:-6] + "Label", ("Today", status[:-6] + "Text"))  # Mover Status -> Mover Label / Mover Text
 
@@ -605,7 +605,7 @@ def build():
     kcol = lambda w, big, cap: {"type": "container", "direction": "vertical", "fixed_size": w, "children": [
         ws(big, style=gap, fixed_size=48), ws(cap, style=gap, fixed_size=28)]}
     layout = root(
-        header("LSS Song of the Week", "LSS = last song syndrome, the dashboard's name. What is the Philippines streaming right now?", rng="Range kworb"),
+        header("LSS Song of the Week", "LSS = last song syndrome. What is the Philippines streaming right now?", rng="Range kworb"),
         {"type": "container", "direction": "horizontal", "fixed_size": 76, "children": [
             kcol(394, "KPI streams", "KPI streams cap"), kcol(394, "KPI top", "KPI top cap"),
             ws("KPI verified", style=gap, fixed_size=396)]},

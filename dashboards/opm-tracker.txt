@@ -2,35 +2,35 @@ Dashboards: [{'name': 'Trending', 'worksheets': ['Chart date', 'Range kworb', 'K
 Worksheets: Flag week, Flags line, Lead lag, KPI streams, KPI top, KPI share, KPI streams cap, KPI top cap, KPI share cap, KPI verified, Range, Range kworb, Chart date, Chart date 2, Chart date 4, Share by day, Share area, OPM depth, Growers, Verified top, Verified flags, Flagged list, Top artists, Artist by day, Artist tracks, Artist title 1, Artist title 2, Health checks, Runs loaded, Health line, Last run, Top 10, Climbers, New songs
 Calculated fields:
 Latest chart day = {FIXED : MAX([Date (V!Opm!Share)])}
-Previous chart day = {FIXED : MAX(IF [Date (V!Opm!Share)] < [Calculation_471E6624D76C4C53B50AA39F455D9294] AND NOT ISNULL([Total Streams]) THEN [Date (V!Opm!Share)] END)}
+Previous chart day = {FIXED : MAX(IF [Date (V!Opm!Share)] < [Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A] AND NOT ISNULL([Total Streams]) THEN [Date (V!Opm!Share)] END)}
 First chart day = {FIXED : MIN([Date (V!Opm!Share)])}
-Range text = LEFT(DATENAME("month", [Calculation_61FF06CF556E4FD7A0B7937EE3228113]), 3) + " " + STR(DAY([Calculation_61FF06CF556E4FD7A0B7937EE3228113])) + " to " + LEFT(DATENAME("month", [Calculation_471E6624D76C4C53B50AA39F455D9294]), 3) + " " + STR(DAY([Calculation_471E6624D76C4C53B50AA39F455D9294]))
-Chart date text = "Data as of " + LEFT(DATENAME("month", [Calculation_471E6624D76C4C53B50AA39F455D9294]), 3) + " " + STR(DAY([Calculation_471E6624D76C4C53B50AA39F455D9294]))
-Share latest = SUM(IF [Date (V!Opm!Share)] = [Calculation_471E6624D76C4C53B50AA39F455D9294] THEN [Verified Opm Share] END)
-Share previous = SUM(IF [Date (V!Opm!Share)] = [Calculation_D6B6637EE37044BC8F8393FFB4ACDAE3] THEN [Verified Opm Share] END)
-Share change text = IF ISNULL(([Calculation_529F5AC08ED9412DAF3317B03F7D154F] - [Calculation_D93F3643C2A84E20929DC0A7F8CCFECE])) THEN "No previous day" ELSE (IF ([Calculation_529F5AC08ED9412DAF3317B03F7D154F] - [Calculation_D93F3643C2A84E20929DC0A7F8CCFECE]) >= 0 THEN "+" ELSE "" END) + STR(ROUND(([Calculation_529F5AC08ED9412DAF3317B03F7D154F] - [Calculation_D93F3643C2A84E20929DC0A7F8CCFECE]) * 100, 1)) + " pts vs previous day" END
-Share text = STR(ROUND([Calculation_529F5AC08ED9412DAF3317B03F7D154F] * 100, 1)) + "%"
-Streams latest = SUM(IF [Date (V!Opm!Share)] = [Calculation_471E6624D76C4C53B50AA39F455D9294] THEN [Total Streams] END)
-Streams text = STR(ROUND([Calculation_1579E31733324C30B4AD9FDA971DE81E] / 1000000, 1)) + "M"
-Streams previous = SUM(IF [Date (V!Opm!Share)] = [Calculation_D6B6637EE37044BC8F8393FFB4ACDAE3] THEN [Total Streams] END)
-Streams change text = IF ISNULL(([Calculation_1579E31733324C30B4AD9FDA971DE81E] / [Calculation_ABFA710958CF48E8B939EAC10559D7DA] - 1)) THEN "No previous day" ELSE (IF ([Calculation_1579E31733324C30B4AD9FDA971DE81E] / [Calculation_ABFA710958CF48E8B939EAC10559D7DA] - 1) >= 0 THEN "+" ELSE "" END) + STR(ROUND(([Calculation_1579E31733324C30B4AD9FDA971DE81E] / [Calculation_ABFA710958CF48E8B939EAC10559D7DA] - 1) * 100, 1)) + "% vs previous day" END
-Streams 7 days earlier = SUM(IF [Date (V!Opm!Share)] = DATEADD('day', -7, [Calculation_471E6624D76C4C53B50AA39F455D9294]) THEN [Total Streams] END)
-Week over week growth = IF [Calculation_1A486F3E3B3544E9AE8850C30BAF7D5F] > 0 THEN [Calculation_1579E31733324C30B4AD9FDA971DE81E] / [Calculation_1A486F3E3B3544E9AE8850C30BAF7D5F] - 1 END
-Week over week text = IF ISNULL([Calculation_F184C4C128E94BED8EA883FBD58FEAB9]) THEN "Week over week: not enough days yet" ELSE "Week over week: " + (IF [Calculation_F184C4C128E94BED8EA883FBD58FEAB9] >= 0 THEN "+" ELSE "" END) + STR(ROUND([Calculation_F184C4C128E94BED8EA883FBD58FEAB9] * 100, 1)) + "%" END
-Songs latest = SUM(IF [Date (V!Opm!Share)] = [Calculation_471E6624D76C4C53B50AA39F455D9294] THEN [Verified Opm Songs] END)
-Songs text = STR([Calculation_05A67ED72FBC4E328EFE11BFC76CAB9B])
-Songs previous = SUM(IF [Date (V!Opm!Share)] = [Calculation_D6B6637EE37044BC8F8393FFB4ACDAE3] THEN [Verified Opm Songs] END)
-Songs change text = IF ISNULL(([Calculation_05A67ED72FBC4E328EFE11BFC76CAB9B] - [Calculation_DE10F8FCC62648D08B6D85E626FB02F3])) THEN "No previous day" ELSE (IF ([Calculation_05A67ED72FBC4E328EFE11BFC76CAB9B] - [Calculation_DE10F8FCC62648D08B6D85E626FB02F3]) >= 0 THEN "+" ELSE "" END) + STR([Calculation_05A67ED72FBC4E328EFE11BFC76CAB9B] - [Calculation_DE10F8FCC62648D08B6D85E626FB02F3]) + " vs previous day" END
-Streams caption = "top-200 streams today  ·  " + [Calculation_9C8F557F032B4E27A1EBCF7B9A1D81E9]
+Range text = LEFT(DATENAME("month", [Calculation_EB3561B7C6A74AC7AB2E0449FFF5E378]), 3) + " " + STR(DAY([Calculation_EB3561B7C6A74AC7AB2E0449FFF5E378])) + " to " + LEFT(DATENAME("month", [Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A]), 3) + " " + STR(DAY([Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A]))
+Chart date text = "Data as of " + LEFT(DATENAME("month", [Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A]), 3) + " " + STR(DAY([Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A]))
+Share latest = SUM(IF [Date (V!Opm!Share)] = [Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A] THEN [Verified Opm Share] END)
+Share previous = SUM(IF [Date (V!Opm!Share)] = [Calculation_88D4DBEC4C694E49BAF6390D414EB47A] THEN [Verified Opm Share] END)
+Share change text = IF ISNULL(([Calculation_EC3A19A3311B478EAD852167A183A4D2] - [Calculation_84F987DAC97B49EE8F20B5400F624267])) THEN "No previous day" ELSE (IF ([Calculation_EC3A19A3311B478EAD852167A183A4D2] - [Calculation_84F987DAC97B49EE8F20B5400F624267]) >= 0 THEN "+" ELSE "" END) + STR(ROUND(([Calculation_EC3A19A3311B478EAD852167A183A4D2] - [Calculation_84F987DAC97B49EE8F20B5400F624267]) * 100, 1)) + " pts vs previous day" END
+Share text = STR(ROUND([Calculation_EC3A19A3311B478EAD852167A183A4D2] * 100, 1)) + "%"
+Streams latest = SUM(IF [Date (V!Opm!Share)] = [Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A] THEN [Total Streams] END)
+Streams text = STR(ROUND([Calculation_91A5DFC56C9A473482BFE253C676E3FE] / 1000000, 1)) + "M"
+Streams previous = SUM(IF [Date (V!Opm!Share)] = [Calculation_88D4DBEC4C694E49BAF6390D414EB47A] THEN [Total Streams] END)
+Streams change text = IF ISNULL(([Calculation_91A5DFC56C9A473482BFE253C676E3FE] / [Calculation_46D5040CEAE4493395946D7CAA03B9AE] - 1)) THEN "No previous day" ELSE (IF ([Calculation_91A5DFC56C9A473482BFE253C676E3FE] / [Calculation_46D5040CEAE4493395946D7CAA03B9AE] - 1) >= 0 THEN "+" ELSE "" END) + STR(ROUND(([Calculation_91A5DFC56C9A473482BFE253C676E3FE] / [Calculation_46D5040CEAE4493395946D7CAA03B9AE] - 1) * 100, 1)) + "% vs previous day" END
+Streams 7 days earlier = SUM(IF [Date (V!Opm!Share)] = DATEADD('day', -7, [Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A]) THEN [Total Streams] END)
+Week over week growth = IF [Calculation_1832294F28F4434AB589D70963F77217] > 0 THEN [Calculation_91A5DFC56C9A473482BFE253C676E3FE] / [Calculation_1832294F28F4434AB589D70963F77217] - 1 END
+Week over week text = IF ISNULL([Calculation_3F7BD7349EB948C496D74CE97AB3A1AA]) THEN "Week over week: not enough days yet" ELSE "Week over week: " + (IF [Calculation_3F7BD7349EB948C496D74CE97AB3A1AA] >= 0 THEN "+" ELSE "" END) + STR(ROUND([Calculation_3F7BD7349EB948C496D74CE97AB3A1AA] * 100, 1)) + "%" END
+Songs latest = SUM(IF [Date (V!Opm!Share)] = [Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A] THEN [Verified Opm Songs] END)
+Songs text = STR([Calculation_05DBD8DD0FF4477C914E8458172B4512])
+Songs previous = SUM(IF [Date (V!Opm!Share)] = [Calculation_88D4DBEC4C694E49BAF6390D414EB47A] THEN [Verified Opm Songs] END)
+Songs change text = IF ISNULL(([Calculation_05DBD8DD0FF4477C914E8458172B4512] - [Calculation_706E73E0358E4EFC96B261CAC4C423A4])) THEN "No previous day" ELSE (IF ([Calculation_05DBD8DD0FF4477C914E8458172B4512] - [Calculation_706E73E0358E4EFC96B261CAC4C423A4]) >= 0 THEN "+" ELSE "" END) + STR([Calculation_05DBD8DD0FF4477C914E8458172B4512] - [Calculation_706E73E0358E4EFC96B261CAC4C423A4]) + " vs previous day" END
+Streams caption = "top-200 streams today  ·  " + [Calculation_A505209DBF5048C1B116C31FED68DF58]
 Top song = MAX(IF [Date] = [Latest Chart Date] AND [Source] <> 'backfill' AND [Rank] = 1 THEN (IF LEN([Track]) > 22 THEN LEFT([Track], 21) + "…" ELSE [Track] END) END)
 Top song caption = "#1 song today  ·  " + MAX(IF [Date] = [Latest Chart Date] AND [Source] <> 'backfill' AND [Rank] = 1 THEN [Artist] END)
 Verified count text = STR(SUM(IF [Date] = [Latest Chart Date] AND [Source] <> 'backfill' AND [Opm Label] = 'opm' AND [Opm Verified] THEN 1 ELSE 0 END)) + " / " + STR(SUM(IF [Date] = [Latest Chart Date] AND [Source] <> 'backfill' THEN 1 ELSE 0 END))
-Share caption = "of top-200 streams are verified OPM, at least  ·  " + [Calculation_D43D2C4D9B1644309D70777B316CCCFD]
+Share caption = "of top-200 streams are verified OPM, at least  ·  " + [Calculation_4A82D08E53604E6FA0321EC324C3EBB9]
 OPM status = IF [Opm Label] = 'opm' AND [Opm Verified] THEN 'Verified' ELSE 'Other' END
 Day = [Date (V!Opm!Share)]
-End label = MAX(IF [Date (V!Opm!Share)] = [Calculation_471E6624D76C4C53B50AA39F455D9294] THEN STR(ROUND([Verified Opm Share] * 100, 1)) + "%" END)
+End label = MAX(IF [Date (V!Opm!Share)] = [Calculation_A503DB50D6D74AA69DEB6FBF0C10FA2A] THEN STR(ROUND([Verified Opm Share] * 100, 1)) + "%" END)
 Daily streams = IF [Source] <> 'backfill' THEN [Streams] END
-Streams share = SUM([Calculation_D696E0C516D148D7AED22E1B5CAA2C4C]) / MIN({FIXED [Date] : SUM([Calculation_D696E0C516D148D7AED22E1B5CAA2C4C])})
+Streams share = SUM([Calculation_39D2028DFEC5456F9096060F8B2DFC92]) / MIN({FIXED [Date] : SUM([Calculation_39D2028DFEC5456F9096060F8B2DFC92])})
 Share status = IF [Opm Label] = 'opm' AND [Opm Verified] THEN 'Verified OPM' ELSE 'Not verified (yet)' END
 Daily row = [Source] <> 'backfill'
 Chart day = [Date]
@@ -46,9 +46,9 @@ Flags line text = STR(MAX([Flags Verified])) + " of " + STR(MAX([Flags Total])) 
 Leadlag line = STR(MIN(MAX([Leadlag Dates]), MAX([Leadlag Needed]))) + " of " + STR(MAX([Leadlag Needed])) + " days collected"
 Flag track = IF CONTAINS([Flag Label], "  ·  ") THEN "“" + (IF LEN((IF CONTAINS([Flag Label], "  ·  ") THEN LEFT([Flag Label], FIND([Flag Label], "  ·  ") - 1) ELSE [Flag Label] END)) > 32 THEN LEFT((IF CONTAINS([Flag Label], "  ·  ") THEN LEFT([Flag Label], FIND([Flag Label], "  ·  ") - 1) ELSE [Flag Label] END), 31) + "…" ELSE (IF CONTAINS([Flag Label], "  ·  ") THEN LEFT([Flag Label], FIND([Flag Label], "  ·  ") - 1) ELSE [Flag Label] END) END) + "”" ELSE [Flag Label] END
 Flag bar text = "  " + IF CONTAINS(MAX([Flag Label]), "  ·  ") THEN (IF LEN((IF CONTAINS(MAX([Flag Label]), "  ·  ") THEN MID(MAX([Flag Label]), FIND(MAX([Flag Label]), "  ·  ") + 5) ELSE "" END)) > 20 THEN LEFT((IF CONTAINS(MAX([Flag Label]), "  ·  ") THEN MID(MAX([Flag Label]), FIND(MAX([Flag Label]), "  ·  ") + 5) ELSE "" END), 19) + "…" ELSE (IF CONTAINS(MAX([Flag Label]), "  ·  ") THEN MID(MAX([Flag Label]), FIND(MAX([Flag Label]), "  ·  ") + 5) ELSE "" END) END) + "  ·  " + MAX([Flag Text]) ELSE MAX([Flag Text]) END
-Mover track = (IF LEN((IF CONTAINS([Mover Label], "  ·  ") THEN LEFT([Mover Label], FIND([Mover Label], "  ·  ") - 1) ELSE [Mover Label] END)) > 22 THEN LEFT((IF CONTAINS([Mover Label], "  ·  ") THEN LEFT([Mover Label], FIND([Mover Label], "  ·  ") - 1) ELSE [Mover Label] END), 21) + "…" ELSE (IF CONTAINS([Mover Label], "  ·  ") THEN LEFT([Mover Label], FIND([Mover Label], "  ·  ") - 1) ELSE [Mover Label] END) END)
-Mover bar text = "  " + (IF LEN((IF CONTAINS(MAX([Mover Label]), "  ·  ") THEN MID(MAX([Mover Label]), FIND(MAX([Mover Label]), "  ·  ") + 5) ELSE "" END)) > 8 THEN LEFT((IF CONTAINS(MAX([Mover Label]), "  ·  ") THEN MID(MAX([Mover Label]), FIND(MAX([Mover Label]), "  ·  ") + 5) ELSE "" END), 7) + "…" ELSE (IF CONTAINS(MAX([Mover Label]), "  ·  ") THEN MID(MAX([Mover Label]), FIND(MAX([Mover Label]), "  ·  ") + 5) ELSE "" END) END) + "  ·  " + MAX([Mover Text])
-New track = (IF LEN([New Label]) > 22 THEN LEFT([New Label], 21) + "…" ELSE [New Label] END)
+Mover track = (IF LEN((IF CONTAINS([Mover Label], "  ·  ") THEN LEFT([Mover Label], FIND([Mover Label], "  ·  ") - 1) ELSE [Mover Label] END)) > 20 THEN LEFT((IF CONTAINS([Mover Label], "  ·  ") THEN LEFT([Mover Label], FIND([Mover Label], "  ·  ") - 1) ELSE [Mover Label] END), 19) + "…" ELSE (IF CONTAINS([Mover Label], "  ·  ") THEN LEFT([Mover Label], FIND([Mover Label], "  ·  ") - 1) ELSE [Mover Label] END) END)
+Mover bar text = "    " + (IF LEN((IF CONTAINS(MAX([Mover Label]), "  ·  ") THEN MID(MAX([Mover Label]), FIND(MAX([Mover Label]), "  ·  ") + 5) ELSE "" END)) > 8 THEN LEFT((IF CONTAINS(MAX([Mover Label]), "  ·  ") THEN MID(MAX([Mover Label]), FIND(MAX([Mover Label]), "  ·  ") + 5) ELSE "" END), 7) + "…" ELSE (IF CONTAINS(MAX([Mover Label]), "  ·  ") THEN MID(MAX([Mover Label]), FIND(MAX([Mover Label]), "  ·  ") + 5) ELSE "" END) END) + "  ·  " + MAX([Mover Text])
+New track = (IF LEN([New Label]) > 20 THEN LEFT([New Label], 19) + "…" ELSE [New Label] END)
 New bar text = "  " + (IF LEN((IF CONTAINS(MAX([New Text]), "  ·  ") THEN LEFT(MAX([New Text]), FIND(MAX([New Text]), "  ·  ") - 1) ELSE MAX([New Text]) END)) > 12 THEN LEFT((IF CONTAINS(MAX([New Text]), "  ·  ") THEN LEFT(MAX([New Text]), FIND(MAX([New Text]), "  ·  ") - 1) ELSE MAX([New Text]) END), 11) + "…" ELSE (IF CONTAINS(MAX([New Text]), "  ·  ") THEN LEFT(MAX([New Text]), FIND(MAX([New Text]), "  ·  ") - 1) ELSE MAX([New Text]) END) END) + "  ·  " + (IF CONTAINS(MAX([New Text]), "  ·  ") THEN MID(MAX([New Text]), FIND(MAX([New Text]), "  ·  ") + 5) ELSE "" END)
 Grow track = (IF LEN((IF CONTAINS([Grow Label], "  ·  ") THEN LEFT([Grow Label], FIND([Grow Label], "  ·  ") - 1) ELSE [Grow Label] END)) > 22 THEN LEFT((IF CONTAINS([Grow Label], "  ·  ") THEN LEFT([Grow Label], FIND([Grow Label], "  ·  ") - 1) ELSE [Grow Label] END), 21) + "…" ELSE (IF CONTAINS([Grow Label], "  ·  ") THEN LEFT([Grow Label], FIND([Grow Label], "  ·  ") - 1) ELSE [Grow Label] END) END)
 Grow bar text = "  " + (IF LEN((IF CONTAINS(MAX([Grow Label]), "  ·  ") THEN MID(MAX([Grow Label]), FIND(MAX([Grow Label]), "  ·  ") + 5) ELSE "" END)) > 12 THEN LEFT((IF CONTAINS(MAX([Grow Label]), "  ·  ") THEN MID(MAX([Grow Label]), FIND(MAX([Grow Label]), "  ·  ") + 5) ELSE "" END), 11) + "…" ELSE (IF CONTAINS(MAX([Grow Label]), "  ·  ") THEN MID(MAX([Grow Label]), FIND(MAX([Grow Label]), "  ·  ") + 5) ELSE "" END) END) + "  ·  " + (IF CONTAINS(MAX([Grow Text]), "  ·  ") THEN LEFT(MAX([Grow Text]), FIND(MAX([Grow Text]), "  ·  ") - 1) ELSE MAX([Grow Text]) END)
@@ -73,4 +73,4 @@ Rows plot = IF [Status] = 'success' THEN ZN([Rows Loaded]) ELSE 24 END
 Run label = IF MAX([Status]) = "success" THEN STR(MAX([Rows Loaded])) ELSE "failed" END
 Run status = IF [Status] = 'success' THEN 'Success' ELSE 'Failed' END
 Recent run = [Run Id] > {FIXED : MAX([Run Id])} - 14
-Bar label = MAX([Artist]) + "  ·  " + [Calculation_7114D92262804625A6240D7AE4B3ECD1] + "   " + MAX([Calculation_758F2CC618F64519A7ED52AA8F534F82])
+Bar label = MAX([Artist]) + "  ·  " + [Calculation_F0FBACBECAF74BB1B24BA3CD240D2D90] + "   " + MAX([Calculation_3EAD95042BED42218D1FF2851296B653])
